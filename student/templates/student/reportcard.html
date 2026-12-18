@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Card Preview - EduManage</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #ff6b35; --secondary: #004e89; --dark: #1a1a2e;
+            --accent: #f7b801; --light: #f0f4f8; --white: #ffffff;
+            --text: #2d3748; --text-light: #64748b; --border: #e2e8f0;
+            --green: #267348; --red: #c53030; --sidebar-w: 260px;
+        }
+        body { font-family: 'Lexend', sans-serif; background: var(--light); color: var(--text); min-height: 100vh; }
+        a { text-decoration: none; }
+
+        /* SIDEBAR */
+        .sidebar { width: var(--sidebar-w); background: linear-gradient(180deg, var(--dark), #0d2137); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; height: 100vh; z-index: 200; transition: transform 0.3s ease; overflow-y: auto; }
+        .sidebar-brand { padding: 28px 24px 20px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+        .brand-logo { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; letter-spacing: 4px; color: white; }
+        .brand-logo span { color: var(--primary); }
+        .brand-tag { font-size: 0.72rem; color: rgba(255,255,255,0.4); letter-spacing: 2px; text-transform: uppercase; margin-top: 2px; }
+        .sidebar-profile { padding: 20px 24px; display: flex; align-items: center; gap: 14px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+        .profile-avatar { width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--accent)); display: flex; align-items: center; justify-content: center; font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; color: white; flex-shrink: 0; overflow: hidden; }
+        .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .profile-info { min-width: 0; }
+        .profile-info .name { font-size: 0.9rem; font-weight: 600; color: white; overflow-wrap: anywhere; }
+        .profile-info .id { font-size: 0.75rem; color: rgba(255,255,255,0.45); margin-top: 3px; }
+        .sidebar-nav { padding: 20px 0; flex: 1; }
+        .nav-section-label { font-size: 0.65rem; font-weight: 700; color: rgba(255,255,255,0.3); letter-spacing: 2px; text-transform: uppercase; padding: 0 24px; margin: 16px 0 8px; }
+        .nav-item { display: flex; align-items: center; gap: 14px; padding: 12px 24px; color: rgba(255,255,255,0.6); font-size: 0.88rem; font-weight: 500; position: relative; transition: all 0.25s; }
+        .nav-item:hover, .nav-item.active { color: white; background: rgba(255,255,255,0.07); }
+        .nav-item.active::before, .nav-item:hover::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--primary); }
+        .nav-item.active .nav-icon { color: var(--primary); }
+        .nav-icon { font-size: 1.1rem; }
+        .sidebar-footer { padding: 20px 24px; border-top: 1px solid rgba(255,255,255,0.08); }
+        .logout-btn { display: flex; align-items: center; gap: 12px; color: rgba(255,255,255,0.6); font-size: 0.88rem; transition: color 0.3s; }
+        .logout-btn:hover { color: var(--primary); }
+
+        /* MAIN */
+        .main { margin-left: var(--sidebar-w); min-height: 100vh; display: flex; flex-direction: column; }
+        .topbar { background: white; padding: 0 32px; min-height: 70px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; gap: 16px; }
+        .topbar-left h2 { font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; letter-spacing: 1.5px; color: var(--dark); }
+        .topbar-left p { font-size: 0.76rem; color: var(--text-light); }
+        .topbar-avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--accent)); display: flex; align-items: center; justify-content: center; color: white; font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem; overflow: hidden; }
+        .topbar-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .menu-toggle { display: none; width: 40px; height: 40px; border: none; border-radius: 10px; background: var(--light); cursor: pointer; font-size: 1.3rem; }
+        .content { padding: 32px; flex: 1; }
+        .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 150; }
+        .overlay.show { display: block; }
+
+        /* TOOLBAR */
+        .toolbar { max-width: 860px; margin: 0 auto 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+        .toolbar form { display: flex; align-items: center; gap: 10px; }
+        .toolbar label { font-size: 0.8rem; font-weight: 600; color: var(--text); }
+        .toolbar select { padding: 10px 14px; border: 1px solid var(--border); border-radius: 9px; font-family: 'Lexend', sans-serif; font-size: 0.82rem; background: white; color: var(--text); }
+        .toolbar-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 9px; font-family: 'Lexend', sans-serif; font-size: 0.82rem; font-weight: 600; cursor: pointer; border: none; transition: 0.25s; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: #e95725; transform: translateY(-2px); }
+        .btn-secondary { background: white; color: var(--text); border: 1px solid var(--border); }
+        .btn-secondary:hover { border-color: var(--secondary); }
+
+        /* PAPER */
+        .paper { max-width: 860px; margin: 0 auto; background: white; border: 1px solid var(--border); border-radius: 6px; padding: 44px 48px; box-shadow: 0 8px 30px rgba(0,0,0,0.08); border-top: 5px solid var(--primary); }
+        .paper-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; padding-bottom: 14px; border-bottom: 2px solid var(--dark); margin-bottom: 18px; }
+        .paper-brand { font-family: 'Bebas Neue', sans-serif; font-size: 2.2rem; letter-spacing: 3px; color: var(--dark); line-height: 1; }
+        .paper-brand span { color: var(--primary); }
+        .paper-sub { font-size: 0.72rem; letter-spacing: 2px; color: var(--text-light); text-transform: uppercase; margin-top: 6px; }
+        .paper-date { font-size: 0.78rem; color: var(--text-light); text-align: right; }
+
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; margin-bottom: 8px; }
+        .info-cell { padding: 11px 16px; background: var(--light); border-bottom: 1px solid var(--border); font-size: 0.85rem; min-width: 0; overflow-wrap: anywhere; }
+        .info-cell:nth-last-child(-n+2) { border-bottom: none; }
+        .info-cell span { display: block; font-size: 0.66rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-light); font-weight: 700; margin-bottom: 3px; }
+
+        .exam-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.35rem; letter-spacing: 1.5px; color: var(--secondary); margin: 26px 0 10px; display: flex; align-items: baseline; gap: 12px; }
+        .exam-title small { font-family: 'Lexend', sans-serif; font-size: 0.74rem; letter-spacing: 0; color: var(--text-light); font-weight: 500; }
+
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 560px; }
+        thead th { background: var(--secondary); color: white; padding: 11px 12px; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.8px; text-align: center; }
+        thead th:first-child { text-align: left; }
+        tbody td { padding: 11px 12px; border: 1px solid var(--border); font-size: 0.85rem; text-align: center; }
+        tbody td:first-child { text-align: left; font-weight: 600; color: var(--dark); }
+        tbody tr:nth-child(even) { background: #f8fafc; }
+        tr.overall td { background: var(--light); font-weight: 700; }
+        .pass { color: var(--green); font-weight: 700; }
+        .fail { color: var(--red); font-weight: 700; }
+
+        .summary { margin-top: 28px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .summary div { background: var(--light); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
+        .summary span { display: block; font-size: 0.66rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-light); font-weight: 700; }
+        .summary strong { font-family: 'Bebas Neue', sans-serif; font-size: 1.7rem; letter-spacing: 1px; color: var(--dark); }
+
+        .paper-foot { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 0.72rem; color: var(--text-light); line-height: 1.6; }
+        .empty { text-align: center; padding: 50px 10px; color: var(--text-light); font-size: 0.9rem; }
+
+        @media (max-width: 900px) {
+            .sidebar { transform: translateX(-260px); }
+            .sidebar.open { transform: translateX(0); }
+            .main { margin-left: 0; }
+            .menu-toggle { display: inline-flex; align-items: center; justify-content: center; }
+        }
+        @media (max-width: 640px) {
+            .content { padding: 20px 14px; }
+            .topbar { padding: 0 15px; }
+            .paper { padding: 26px 18px; }
+            .info-grid { grid-template-columns: 1fr; }
+            .info-cell:nth-last-child(2) { border-bottom: 1px solid var(--border); }
+            .summary { grid-template-columns: 1fr; }
+            .paper-head { flex-direction: column; align-items: flex-start; }
+            .paper-date { text-align: left; }
+        }
+
+        /* PRINT: show only the report card */
+        @media print {
+            .sidebar, .topbar, .toolbar, .overlay { display: none !important; }
+            body { background: white; }
+            .main { margin-left: 0; }
+            .content { padding: 0; }
+            .paper { box-shadow: none; border: none; border-top: 5px solid var(--primary); max-width: 100%; padding: 10px 0; }
+            tr { page-break-inside: avoid; }
+            * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-logo">Edu<span>Manage</span></div>
+        <div class="brand-tag">Student Portal</div>
+    </div>
+
+    <div class="sidebar-profile">
+        <div class="profile-avatar">
+            {% if profile.photo %}<img src="{{ profile.photo.url }}" alt="Student">{% else %}{{ profile.name|slice:":1"|upper }}{% endif %}
+        </div>
+        <div class="profile-info">
+            <div class="name">{{ profile.name }}</div>
+            <div class="id">Student</div>
+        </div>
+    </div>
+
+   <nav class="sidebar-nav">
+    <div class="nav-section-label">Main</div>
+    <a class="nav-item " href="{% url 'student_dashboard' %}">
+        <span class="nav-icon">🏠</span> Dashboard
+    </a>
+    <a class="nav-item" href="{% url 'my_profile' %}">
+        <span class="nav-icon">👤</span> My Profile
+    </a>
+
+    <div class="nav-section-label">Academic</div>
+    <a class="nav-item" href="{% url 'my_subjects' %}">
+        <span class="nav-icon">📚</span> My Subjects
+    </a>
+    <a class="nav-item" href="{% url 'student_notes' %}">
+        <span class="nav-icon">📄</span> Notes &amp; Resources
+    </a>
+    <a class="nav-item" href="{% url 'student_assignments' %}">
+        <span class="nav-icon">📋</span> Assignments
+    </a>
+    <a class="nav-item" href="{% url 'student_grades' %}">
+        <span class="nav-icon">📊</span> Grades &amp; Results
+    </a>
+    <a class="nav-item" href="{% url 'student_attendance' %}">
+        <span class="nav-icon">📅</span> Attendance
+    </a>
+    <a class="nav-item" href="{% url 'analysis' %}">
+        <span class="nav-icon">📈</span> Performance
+    </a>
+    <a class="nav-item active" href="{% url 'report_card' %}">
+        <span class="nav-icon">🧾</span> Report Card
+    </a>
+</nav>
+
+    <div class="sidebar-footer">
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="logout-btn" style="background:none;border:none;cursor:pointer;font-family:'Lexend',sans-serif;font-size:0.88rem;font-weight:500;"><span>🚪</span> Logout</button>
+        </form>
+    </div>
+</aside>
+
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<!-- MAIN -->
+<div class="main">
+    <header class="topbar">
+        <div style="display:flex;align-items:center;gap:16px;">
+            <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Toggle menu">☰</button>
+            <div class="topbar-left">
+                <h2>REPORT CARD</h2>
+                <p>Preview before you download</p>
+            </div>
+        </div>
+        <div class="topbar-avatar">
+            {% if profile.photo %}<img src="{{ profile.photo.url }}" alt="Student Photo">{% else %}{{ profile.name|slice:":1"|upper }}{% endif %}
+        </div>
+    </header>
+
+    <main class="content">
+
+        <!-- TOOLBAR -->
+        <div class="toolbar">
+            <form method="GET">
+                <label for="exam">Show</label>
+                <select name="exam" id="exam" onchange="this.form.submit()">
+                    <option value="">All exams</option>
+                    {% for name in exam_names %}
+                        <option value="{{ name }}" {% if selected_exam == name %}selected{% endif %}>{{ name }}</option>
+                    {% endfor %}
+                </select>
+            </form>
+
+            <div class="toolbar-actions">
+                <button type="button" class="btn btn-primary" onclick="window.print()">🖨 Print</button>
+                
+                
+            </div>
+        </div>
+
+        <!-- THE REPORT CARD -->
+        <article class="paper">
+            <div class="paper-head">
+                <div>
+                    <div class="paper-brand">Edu<span>Manage</span></div>
+                    <div class="paper-sub">Student Report Card</div>
+                </div>
+                <div class="paper-date">Issued on<br><strong>{% now "d M Y" %}</strong></div>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-cell"><span>Name</span>{{ profile.name }}</div>
+                <div class="info-cell"><span>Course</span>{{ profile.course.name|default:"Not assigned" }}</div>
+                <div class="info-cell"><span>Username</span>{{ request.user.username }}</div>
+                <div class="info-cell"><span>Showing</span>{% if selected_exam %}{{ selected_exam }}{% else %}All exams{% endif %}</div>
+            </div>
+
+            {% for exam in exams %}
+                <div class="exam-title">{{ exam.name|upper }} <small>{{ exam.date|date:"d M Y" }}</small></div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Subject</th>
+                                <th>Theory</th>
+                                <th>Practical</th>
+                                <th>Internal</th>
+                                <th>Total</th>
+                                <th>Grade</th>
+                                <th>Result</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in exam.rows %}
+                            <tr>
+                                <td>{{ r.subject }}</td>
+                                <td>{{ r.theory }}</td>
+                                <td>{{ r.practical }}</td>
+                                <td>{{ r.internal }}</td>
+                                <td>{{ r.total }} / {{ r.max }}</td>
+                                <td>{{ r.grade }}</td>
+                                <td class="{% if r.passed %}pass{% else %}fail{% endif %}">{% if r.passed %}Pass{% else %}Fail{% endif %}</td>
+                            </tr>
+                            {% endfor %}
+                            <tr class="overall">
+                                <td>Overall</td>
+                                <td></td><td></td><td></td>
+                                <td>{{ exam.obtained }} / {{ exam.maximum }}</td>
+                                <td>{{ exam.percent }}%</td>
+                                <td></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            {% empty %}
+                <div class="empty">No results have been recorded yet.</div>
+            {% endfor %}
+
+            {% if exams %}
+            <div class="summary">
+                <div><span>Total marks</span><strong>{{ total_obtained }} / {{ total_maximum }}</strong></div>
+                <div><span>Overall percentage</span><strong>{{ overall_percent }}%</strong></div>
+                <div><span>Results passed</span><strong>{{ pass_count }} of {{ result_count }}</strong></div>
+            </div>
+            {% endif %}
+
+            <div class="paper-foot">
+                Grading: A = 90% and above, B = 80%, C = 70%, D = pass below 70%, F = below passing marks.<br>
+                This is a computer-generated report card.
+            </div>
+        </article>
+
+    </main>
+</div>
+
+<script>
+    function toggleSidebar() {
+        document.getElementById('sidebar').classList.toggle('open');
+        document.getElementById('overlay').classList.toggle('show');
+    }
+</script>
+{% include 'chatbot/floating_chatbot.html' %}
+</body>
+</html>

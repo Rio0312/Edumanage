@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bulk Student Registration - EduManage</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #ff6b35; --secondary: #004e89; --dark: #1a1a2e;
+            --accent: #f7b801; --light: #f0f4f8; --white: #ffffff;
+            --text: #2d3748; --text-light: #64748b; --border: #e2e8f0;
+            --green: #48bb78; --red: #e53e3e;
+        }
+        body { font-family: 'Lexend', sans-serif; background: var(--light); color: var(--text); min-height: 100vh; }
+        a { text-decoration: none; }
+
+        /* TOP BAR */
+        .topbar { background: white; padding: 0 32px; min-height: 70px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; gap: 16px; }
+        .brand-logo { font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; letter-spacing: 4px; color: var(--dark); }
+        .brand-logo span { color: var(--primary); }
+        .back-link { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border: 1px solid var(--border); border-radius: 9px; background: var(--light); color: var(--text); font-size: 0.82rem; font-weight: 600; transition: 0.25s; }
+        .back-link:hover { border-color: var(--secondary); color: var(--secondary); }
+
+        .content { max-width: 820px; margin: 0 auto; padding: 32px 24px 60px; }
+
+        /* BANNER */
+        .banner { background: linear-gradient(135deg, var(--dark), var(--secondary)); border-radius: 20px; padding: 34px 38px; margin-bottom: 28px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+        .banner::before { content: ""; position: absolute; width: 280px; height: 280px; background: radial-gradient(circle, rgba(255,107,53,0.28), transparent 70%); top: -100px; right: -40px; border-radius: 50%; }
+        .banner-text, .banner-icon { position: relative; z-index: 1; }
+        .banner h1 { font-family: 'Bebas Neue', sans-serif; font-size: 2.4rem; letter-spacing: 2px; color: white; line-height: 1.1; }
+        .banner h1 span { color: var(--primary); }
+        .banner p { color: rgba(255,255,255,0.7); font-size: 0.86rem; margin-top: 10px; max-width: 440px; line-height: 1.6; }
+        .banner-icon { font-size: 3.4rem; }
+
+        /* MESSAGES */
+        .alert { padding: 13px 16px; margin-bottom: 18px; border-radius: 10px; font-size: 0.84rem; font-weight: 500; background: #eaf7ef; color: #267348; }
+        .alert.error { background: #fdecec; color: #a12626; }
+        .alert.warning { background: #fff7e0; color: #8a6200; }
+
+        /* CARDS */
+        .card { background: white; border-radius: 16px; padding: 28px; border: 1px solid var(--border); box-shadow: 0 2px 12px rgba(0,0,0,0.04); margin-bottom: 24px; }
+        .card-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; letter-spacing: 1.5px; color: var(--dark); }
+        .card-sub { font-size: 0.78rem; color: var(--text-light); margin: 4px 0 20px; }
+
+        /* CHECKLIST */
+        .checklist { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; }
+        .checklist li { display: flex; gap: 10px; align-items: flex-start; font-size: 0.84rem; line-height: 1.5; }
+        .checklist li::before { content: "✓"; flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; background: rgba(72,187,120,0.18); color: #267348; font-size: 0.7rem; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+
+        /* DROP ZONE */
+        .dropzone { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 6px; padding: 38px 20px; border: 2px dashed #cbd5e0; border-radius: 14px; background: #fafbfd; cursor: pointer; transition: 0.25s; position: relative; }
+        .dropzone:hover, .dropzone.dragover, .dropzone:focus-within { border-color: var(--primary); background: rgba(255,107,53,0.04); }
+        .dropzone input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+        .dz-icon { font-size: 2.4rem; }
+        .dz-title { font-weight: 600; font-size: 0.95rem; color: var(--dark); }
+        .dz-hint { font-size: 0.78rem; color: var(--text-light); }
+        .dz-file { margin-top: 8px; display: none; align-items: center; gap: 8px; padding: 8px 14px; background: white; border: 1px solid var(--border); border-radius: 100px; font-size: 0.8rem; font-weight: 600; color: var(--secondary); max-width: 100%; overflow-wrap: anywhere; }
+        .dz-file.show { display: inline-flex; }
+        .dz-error { margin-top: 10px; font-size: 0.78rem; font-weight: 600; color: var(--red); display: none; }
+        .dz-error.show { display: block; }
+
+        .btn-upload { width: 100%; margin-top: 18px; padding: 14px 24px; border: none; border-radius: 10px; background: var(--primary); color: white; font-family: 'Lexend', sans-serif; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: 0.25s; }
+        .btn-upload:hover { background: #e95725; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(255,107,53,0.3); }
+        .btn-upload:disabled { background: #cbd5e0; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        /* RESULTS */
+        .result-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+        .result-box { border-radius: 14px; padding: 20px 22px; display: flex; align-items: center; gap: 16px; }
+        .result-box.ok { background: rgba(72,187,120,0.12); }
+        .result-box.bad { background: rgba(229,62,62,0.1); }
+        .result-icon { font-size: 1.8rem; }
+        .result-num { font-family: 'Bebas Neue', sans-serif; font-size: 2.4rem; line-height: 1; color: var(--dark); }
+        .result-label { font-size: 0.76rem; color: var(--text-light); margin-top: 3px; }
+
+        .error-title { font-weight: 700; font-size: 0.85rem; color: var(--red); margin-bottom: 10px; }
+        .error-list { list-style: none; max-height: 260px; overflow-y: auto; border: 1px solid #f5c2c2; border-radius: 12px; background: #fffafa; }
+        .error-list li { padding: 11px 16px; font-size: 0.82rem; color: #a12626; border-bottom: 1px solid #fbe3e3; line-height: 1.5; overflow-wrap: anywhere; }
+        .error-list li:last-child { border-bottom: none; }
+
+        .all-good { text-align: center; padding: 6px 0 0; font-size: 0.88rem; color: #267348; font-weight: 600; }
+
+        @media (max-width: 640px) {
+            .topbar { padding: 0 16px; }
+            .content { padding: 20px 14px 40px; }
+            .banner { padding: 26px 22px; }
+            .banner h1 { font-size: 1.9rem; }
+            .banner-icon { display: none; }
+            .card { padding: 22px 18px; }
+            .checklist, .result-stats { grid-template-columns: 1fr; }
+        }
+        @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+    </style>
+</head>
+<body>
+
+    <header class="topbar">
+        <div class="brand-logo">Edu<span>Manage</span></div>
+        <a href="/admin/" class="back-link">← Back to Admin Dashboard</a>
+    </header>
+
+    <main class="content">
+
+        <!-- BANNER -->
+        <section class="banner">
+            <div class="banner-text">
+                <h1>BULK <span>REGISTRATION</span></h1>
+                <p>Register many students at once. Upload one Excel file and each row becomes a student account.</p>
+            </div>
+            <div class="banner-icon">🎓</div>
+        </section>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert {% if message.tags == 'error' %}error{% elif message.tags == 'warning' %}warning{% endif %}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- BEFORE YOU UPLOAD -->
+        <section class="card">
+            <div class="card-title">BEFORE YOU UPLOAD</div>
+            <div class="card-sub">A quick check saves you from errors later.</div>
+            <ul class="checklist">
+                <li>The file must be an Excel workbook (.xlsx).</li>
+                <li>The first row holds the column headings.</li>
+                <li>Each row below it is one student.</li>
+                <li>Remove empty rows and duplicate emails.</li>
+            </ul>
+        </section>
+
+        <!-- UPLOAD -->
+        <section class="card">
+            <div class="card-title">UPLOAD EXCEL FILE</div>
+            <div class="card-sub">Drag a file onto the box, or click it to choose one.</div>
+
+            <form method="POST" enctype="multipart/form-data" id="bulkForm">
+                {% csrf_token %}
+
+                <label class="dropzone" id="dropzone" for="excel_file">
+                    <div class="dz-icon">📄</div>
+                    <div class="dz-title">Drop your Excel file here</div>
+                    <div class="dz-hint">or click to browse · .xlsx only</div>
+                    <input type="file" name="excel_file" id="excel_file" accept=".xlsx" required>
+                    <div class="dz-file" id="dzFile">📎 <span id="dzFileName"></span></div>
+                </label>
+                <div class="dz-error" id="dzError">Please choose an .xlsx file.</div>
+
+                <button type="submit" class="btn-upload" id="uploadBtn">⬆ Upload and Register Students</button>
+            </form>
+        </section>
+
+        <!-- RESULTS -->
+        {% if completed %}
+        <section class="card">
+            <div class="card-title">REGISTRATION RESULT</div>
+            <div class="card-sub">Here is what happened with your file.</div>
+
+            <div class="result-stats">
+                <div class="result-box ok">
+                    <div class="result-icon">✅</div>
+                    <div>
+                        <div class="result-num">{{ success_count }}</div>
+                        <div class="result-label">Successfully registered</div>
+                    </div>
+                </div>
+                <div class="result-box bad">
+                    <div class="result-icon">⚠️</div>
+                    <div>
+                        <div class="result-num">{{ errors|length }}</div>
+                        <div class="result-label">Rows with errors</div>
+                    </div>
+                </div>
+            </div>
+
+            {% if errors %}
+                <div class="error-title">Registration errors</div>
+                <ul class="error-list">
+                    {% for error in errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <div class="all-good">Every row was registered without any errors.</div>
+            {% endif %}
+        </section>
+        {% endif %}
+
+    </main>
+
+    <script>
+        var input = document.getElementById('excel_file');
+        var zone = document.getElementById('dropzone');
+        var fileBox = document.getElementById('dzFile');
+        var fileName = document.getElementById('dzFileName');
+        var errorBox = document.getElementById('dzError');
+        var btn = document.getElementById('uploadBtn');
+
+        function showFile() {
+            var file = input.files[0];
+            errorBox.classList.remove('show');
+
+            if (!file) {
+                fileBox.classList.remove('show');
+                return;
+            }
+            if (!file.name.toLowerCase().endsWith('.xlsx')) {
+                input.value = '';
+                fileBox.classList.remove('show');
+                errorBox.classList.add('show');
+                return;
+            }
+            fileName.textContent = file.name;
+            fileBox.classList.add('show');
+        }
+
+        input.addEventListener('change', showFile);
+
+        ['dragenter', 'dragover'].forEach(function (evt) {
+            zone.addEventListener(evt, function (e) { e.preventDefault(); zone.classList.add('dragover'); });
+        });
+        ['dragleave', 'drop'].forEach(function (evt) {
+            zone.addEventListener(evt, function (e) { e.preventDefault(); zone.classList.remove('dragover'); });
+        });
+        zone.addEventListener('drop', function (e) {
+            if (e.dataTransfer.files.length) {
+                input.files = e.dataTransfer.files;
+                showFile();
+            }
+        });
+
+        document.getElementById('bulkForm').addEventListener('submit', function () {
+            btn.disabled = true;
+            btn.textContent = 'Registering students... please wait';
+        });
+    </script>
+
+</body>
+</html>

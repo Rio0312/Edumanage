@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Study Material - EduManage</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #ff6b35; --secondary: #004e89; --dark: #1a1a2e;
+            --accent: #f7b801; --light: #f0f4f8; --white: #ffffff;
+            --text: #2d3748; --text-light: #64748b; --border: #e2e8f0;
+            --green: #48bb78; --red: #e53e3e;
+        }
+        body { font-family: 'Lexend', sans-serif; background: var(--light); color: var(--text); min-height: 100vh; }
+        a { text-decoration: none; }
+
+        /* TOP BAR */
+        .topbar { background: white; padding: 0 32px; min-height: 70px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; gap: 16px; }
+        .brand-logo { font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; letter-spacing: 4px; color: var(--dark); }
+        .brand-logo span { color: var(--primary); }
+        .back-link { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border: 1px solid var(--border); border-radius: 9px; background: var(--light); color: var(--text); font-size: 0.82rem; font-weight: 600; transition: 0.25s; }
+        .back-link:hover { border-color: var(--secondary); color: var(--secondary); }
+
+        .content { max-width: 900px; margin: 0 auto; padding: 32px 24px 60px; }
+
+        /* BANNER */
+        .banner { background: linear-gradient(135deg, var(--dark), var(--secondary)); border-radius: 20px; padding: 34px 38px; margin-bottom: 28px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+        .banner::before { content: ""; position: absolute; width: 280px; height: 280px; background: radial-gradient(circle, rgba(255,107,53,0.28), transparent 70%); top: -100px; right: -40px; border-radius: 50%; }
+        .banner-text, .banner-icon { position: relative; z-index: 1; }
+        .banner h1 { font-family: 'Bebas Neue', sans-serif; font-size: 2.4rem; letter-spacing: 2px; color: white; line-height: 1.1; }
+        .banner h1 span { color: var(--primary); }
+        .banner p { color: rgba(255,255,255,0.7); font-size: 0.86rem; margin-top: 10px; max-width: 420px; line-height: 1.6; }
+        .banner-icon { font-size: 3.4rem; }
+
+        /* MESSAGES */
+        .alert { padding: 13px 16px; margin-bottom: 18px; border-radius: 10px; font-size: 0.84rem; background: #eaf7ef; color: #267348; font-weight: 500; }
+        .alert.error { background: #fdecec; color: #a12626; }
+
+        /* CARDS */
+        .card { background: white; border-radius: 16px; padding: 28px; border: 1px solid var(--border); box-shadow: 0 2px 12px rgba(0,0,0,0.04); margin-bottom: 24px; }
+        .card-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; letter-spacing: 1.5px; color: var(--dark); }
+        .card-sub { font-size: 0.78rem; color: var(--text-light); margin: 4px 0 22px; }
+
+        /* FORM (styles whatever {{ form.as_p }} produces) */
+        .upload-form p { display: flex; flex-direction: column; margin-bottom: 18px; }
+        .upload-form label { font-size: 0.8rem; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+        .upload-form input[type="text"],
+        .upload-form input[type="email"],
+        .upload-form input[type="number"],
+        .upload-form select,
+        .upload-form textarea { width: 100%; padding: 12px 16px; border: 1px solid var(--border); border-radius: 10px; font-family: 'Lexend', sans-serif; font-size: 0.9rem; background: var(--light); color: var(--text); outline: none; transition: 0.25s; }
+        .upload-form input:focus, .upload-form select:focus, .upload-form textarea:focus { border-color: var(--secondary); background: white; box-shadow: 0 0 0 3px rgba(0,78,137,0.08); }
+
+        .upload-form input[type="file"] { width: 100%; padding: 22px 16px; border: 2px dashed #cbd5e0; border-radius: 12px; background: #fafbfd; font-family: 'Lexend', sans-serif; font-size: 0.85rem; color: var(--text-light); cursor: pointer; transition: 0.25s; }
+        .upload-form input[type="file"]:hover { border-color: var(--primary); background: rgba(255,107,53,0.04); }
+        .upload-form input[type="file"]::file-selector-button { margin-right: 14px; padding: 9px 16px; border: none; border-radius: 8px; background: var(--secondary); color: white; font-family: 'Lexend', sans-serif; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+        .upload-form input[type="file"]::file-selector-button:hover { background: var(--primary); }
+
+        .upload-form .helptext { font-size: 0.74rem; color: var(--text-light); margin-top: 6px; }
+        .upload-form ul.errorlist { list-style: none; margin-bottom: 8px; }
+        .upload-form ul.errorlist li { font-size: 0.78rem; color: var(--red); font-weight: 600; }
+
+        .btn-upload { width: 100%; padding: 14px 24px; border: none; border-radius: 10px; background: var(--primary); color: white; font-family: 'Lexend', sans-serif; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: 0.25s; }
+        .btn-upload:hover { background: #e95725; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(255,107,53,0.3); }
+        .btn-upload:disabled { background: #cbd5e0; cursor: wait; transform: none; box-shadow: none; }
+
+        /* DOCUMENT LIST */
+        .doc-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+        .doc-count { background: rgba(0,78,137,0.1); color: var(--secondary); font-size: 0.74rem; font-weight: 700; padding: 5px 12px; border-radius: 100px; }
+        .doc-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+        .doc-item { display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: var(--light); border: 1px solid var(--border); border-radius: 12px; transition: 0.25s; }
+        .doc-item:hover { background: white; border-color: var(--secondary); box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
+        .doc-icon { width: 44px; height: 44px; border-radius: 10px; background: rgba(229,62,62,0.12); color: var(--red); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.5px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .doc-info { min-width: 0; flex: 1; }
+        .doc-title { font-weight: 600; font-size: 0.9rem; color: var(--dark); overflow-wrap: anywhere; }
+        .doc-date { font-size: 0.74rem; color: var(--text-light); margin-top: 3px; }
+        .doc-status { font-size: 0.7rem; font-weight: 700; color: #267348; background: rgba(72,187,120,0.15); padding: 5px 10px; border-radius: 100px; white-space: nowrap; }
+
+        .empty-state { text-align: center; padding: 36px 10px; color: var(--text-light); font-size: 0.88rem; }
+        .empty-state .big { font-size: 2.6rem; margin-bottom: 10px; }
+
+        @media (max-width: 640px) {
+            .topbar { padding: 0 16px; }
+            .content { padding: 20px 14px 40px; }
+            .banner { padding: 26px 22px; }
+            .banner h1 { font-size: 1.9rem; }
+            .banner-icon { display: none; }
+            .card { padding: 22px 18px; }
+            .doc-status { display: none; }
+        }
+        .delete-form { margin: 0; flex-shrink: 0; }
+
+.btn-delete {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border: 1px solid rgba(229, 62, 62, 0.4);
+    border-radius: 9px;
+    background: white;
+    color: var(--red);
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btn-delete:hover {
+    background: var(--red);
+    border-color: var(--red);
+    color: white;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(229, 62, 62, 0.3);
+}
+
+.btn-delete:focus-visible {
+    outline: 3px solid rgba(229, 62, 62, 0.35);
+    outline-offset: 2px;
+}
+    </style>
+</head>
+<body>
+
+    <header class="topbar">
+        <div class="brand-logo">Edu<span>Manage</span></div>
+        <a href="javascript:history.back()" class="back-link">← Back</a>
+    </header>
+
+    <main class="content">
+
+        <!-- BANNER -->
+        <section class="banner">
+            <div class="banner-text">
+                <h1>AI <span>CHATBOT</span></h1>
+                <p>Upload your study material as a PDF. The chatbot reads it and answers questions from it.</p>
+            </div>
+            <div class="banner-icon">🤖</div>
+        </section>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert {% if message.tags == 'error' %}error{% endif %}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- UPLOAD -->
+        <section class="card">
+            <div class="card-title">UPLOAD STUDY MATERIAL</div>
+            <div class="card-sub">PDF files only.</div>
+
+            <form method="POST" enctype="multipart/form-data" class="upload-form" id="uploadForm">
+                {% csrf_token %}
+
+                {{ form.non_field_errors }}
+                {{ form.as_p }}
+
+                <button type="submit" class="btn-upload" id="uploadBtn">⬆ Upload PDF</button>
+            </form>
+        </section>
+
+        <!-- DOCUMENT LIST -->
+        <section class="card">
+            <div class="doc-header">
+                <div>
+                    <div class="card-title">UPLOADED DOCUMENTS</div>
+                    <div class="card-sub" style="margin-bottom:18px;">Everything you have added so far.</div>
+                </div>
+                <span class="doc-count">{{ documents|length }} file{{ documents|length|pluralize }}</span>
+            </div>
+
+            {% if documents %}
+                <ul class="doc-list">
+                    {% for document in documents %}
+                    <li class="doc-item">
+                        <div class="doc-icon">PDF</div>
+                        <div class="doc-info">
+                            <div class="doc-title">{{ document.title }}</div>
+                            <div class="doc-date">Uploaded on {{ document.uploaded_at|date:"d M Y" }}</div>
+                        </div>
+                        <span class="doc-status">Ready</span>
+                        <form method="POST" action="{% url 'delete_document' document.id %}" class="delete-form">
+    {% csrf_token %}
+    <button type="submit" class="btn-delete">Delete</button>
+</form>
+                    </li>
+                    
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <div class="empty-state">
+                    <div class="big">📄</div>
+                    No documents uploaded yet.
+                </div>
+            {% endif %}
+        </section>
+
+    </main>
+
+    <script>
+        // Stop double clicks and show progress while the PDF uploads
+        document.getElementById('uploadForm').addEventListener('submit', function () {
+            var btn = document.getElementById('uploadBtn');
+            btn.disabled = true;
+            btn.textContent = 'Uploading... please wait';
+        });
+    </script>
+
+</body>
+</html>

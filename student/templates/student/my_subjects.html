@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Subjects - EduManage</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #ff6b35; --secondary: #004e89; --dark: #1a1a2e;
+            --accent: #f7b801; --light: #f0f4f8; --white: #ffffff;
+            --text: #2d3748; --text-light: #64748b; --border: #e2e8f0;
+            --sidebar-w: 260px;
+        }
+        body { font-family: 'Lexend', sans-serif; background: var(--light); color: var(--text); display: flex; min-height: 100vh; }
+
+        /* SIDEBAR (Identical to Dashboard) */
+        .sidebar { width: var(--sidebar-w); background: linear-gradient(180deg, var(--dark) 0%, #0d2137 100%); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; height: 100vh; z-index: 200; transition: transform 0.3s ease; overflow-y: auto; }
+        .sidebar-brand { padding: 28px 24px 20px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+        .brand-logo { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; letter-spacing: 4px; color: white; }
+        .brand-logo span { color: var(--primary); }
+        .brand-tag { font-size: 0.72rem; color: rgba(255,255,255,0.35); letter-spacing: 2px; text-transform: uppercase; margin-top: 2px; }
+        .sidebar-profile { padding: 20px 24px; display: flex; align-items: center; gap: 14px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+        .profile-avatar { width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--accent)); display: flex; align-items: center; justify-content: center; font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; color: white; flex-shrink: 0; overflow: hidden; }
+        .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .profile-info .name { font-size: 0.92rem; font-weight: 600; color: white; }
+        .profile-info .id { font-size: 0.75rem; color: rgba(255,255,255,0.4); margin-top: 2px; }
+        .sidebar-nav { padding: 20px 0; flex: 1; }
+        .nav-section-label { font-size: 0.65rem; font-weight: 700; color: rgba(255,255,255,0.25); letter-spacing: 2px; text-transform: uppercase; padding: 0 24px; margin: 16px 0 8px; }
+        .nav-item { display: flex; align-items: center; gap: 14px; padding: 12px 24px; color: rgba(255,255,255,0.55); text-decoration: none; font-size: 0.9rem; font-weight: 500; transition: all 0.25s; position: relative; }
+        .nav-item::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--primary); transform: scaleY(0); transition: transform 0.25s; }
+        .nav-item:hover, .nav-item.active { color: white; background: rgba(255,255,255,0.06); }
+        .nav-item.active::before, .nav-item:hover::before { transform: scaleY(1); }
+        .nav-item.active .nav-icon { color: var(--primary); }
+        .nav-icon { font-size: 1.1rem; flex-shrink: 0; }
+        .sidebar-footer { padding: 20px 24px; border-top: 1px solid rgba(255,255,255,0.07); }
+        .logout-btn { display: flex; align-items: center; gap: 12px; color: rgba(255,255,255,0.45); font-size: 0.88rem; text-decoration: none; }
+        .logout-btn:hover { color: var(--primary); }
+
+        /* MAIN */
+        .main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+        .topbar { background: white; padding: 0 32px; height: 70px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+        .topbar-left h2 { font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; letter-spacing: 1.5px; color: var(--dark); }
+        .topbar-left p { font-size: 0.78rem; color: var(--text-light); }
+        .topbar-right { display: flex; align-items: center; gap: 18px; }
+        .topbar-avatar { width: 40px; height: 40px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #f59e0b; color: white; font-weight: bold; }
+        .topbar-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .content { padding: 32px; flex: 1; }
+        .menu-toggle { display: none; width: 40px; height: 40px; border-radius: 10px; background: var(--light); border: none; cursor: pointer; font-size: 1.2rem; }
+
+        /* PAGE SPECIFIC STYLES */
+        .page-header { margin-bottom: 28px; display: flex; justify-content: space-between; align-items: center; }
+        .page-title { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; letter-spacing: 2px; color: var(--dark); }
+        .page-subtitle { font-size: 0.9rem; color: var(--text-light); margin-top: 4px; }
+
+        .summary-card { background: white; border-radius: 16px; padding: 24px; display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--border); box-shadow: 0 2px 12px rgba(0,0,0,0.05); margin-bottom: 28px; }
+        .summary-item { display: flex; align-items: center; gap: 16px; }
+        .summary-icon { width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
+        .summary-text .val { font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; color: var(--dark); line-height: 1; }
+        .summary-text .lbl { font-size: 0.8rem; color: var(--text-light); margin-top: 4px; font-weight: 500; }
+
+        .subjects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; }
+        
+        .subject-card { background: white; border-radius: 16px; padding: 24px; border: 1px solid var(--border); box-shadow: 0 2px 12px rgba(0,0,0,0.05); transition: transform 0.3s, box-shadow 0.3s; position: relative; overflow: hidden; }
+        .subject-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .subject-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px; background: linear-gradient(90deg, var(--secondary), var(--primary)); }
+        
+        .subject-icon { width: 48px; height: 48px; border-radius: 12px; background: rgba(0,78,137,0.1); color: var(--secondary); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 16px; }
+        
+        .subject-name { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; color: var(--dark); letter-spacing: 1px; margin-bottom: 4px; }
+        .subject-code { font-size: 0.8rem; color: var(--text-light); font-weight: 600; margin-bottom: 16px; }
+        
+        .subject-details { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+        .detail-row { display: flex; justify-content: space-between; font-size: 0.85rem; border-bottom: 1px dashed var(--border); padding-bottom: 8px; }
+        .detail-row:last-child { border-bottom: none; padding-bottom: 0; }
+        .detail-label { color: var(--text-light); font-weight: 500; }
+        .detail-value { font-weight: 600; color: var(--text); }
+
+        .card-footer { display: flex; gap: 10px; margin-top: auto; }
+        .btn-view { flex: 1; background: var(--light); color: var(--secondary); border: none; padding: 10px; border-radius: 8px; font-family: 'Lexend', sans-serif; font-weight: 600; cursor: pointer; transition: 0.3s; text-align: center; text-decoration: none; font-size: 0.85rem; }
+        .btn-view:hover { background: rgba(0,78,137,0.1); }
+
+        .badge-grade { background: rgba(72,187,120,0.1); color: #48bb78; padding: 4px 12px; border-radius: 100px; font-weight: 700; font-size: 0.9rem; border: 1px solid rgba(72,187,120,0.3); }
+        .badge-pending { background: rgba(255,107,53,0.1); color: var(--primary); padding: 4px 12px; border-radius: 100px; font-weight: 700; font-size: 0.9rem; border: 1px solid rgba(255,107,53,0.3); }
+
+        .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 150; }
+        .overlay.show { display: block; }
+
+        @media (max-width: 900px) {
+            :root { --sidebar-w: 0px; }
+            .sidebar { transform: translateX(-260px); }
+            .sidebar.open { transform: translateX(0); width: 260px; }
+            .main { margin-left: 0; }
+            .menu-toggle { display: flex; align-items: center; justify-content: center; }
+        }
+        @media (max-width: 600px) {
+            .content { padding: 20px 16px; }
+            .summary-card { flex-direction: column; gap: 20px; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-logo">Edu<span>Manage</span></div>
+            <div class="brand-tag">Student Portal</div>
+        </div>
+
+        <div class="sidebar-profile">
+            <div class="profile-avatar">
+                {% if profile.photo %}
+                    <img src="{{ profile.photo.url }}" alt="Student Photo">
+                {% else %}
+                    {{ profile.name|slice:":1"|upper }}
+                {% endif %}
+            </div>
+            <div class="profile-info">
+                <div class="name">{{ profile.name }}</div>
+                <div class="id">{{ profile.user }}</div>
+            </div>
+        </div>
+
+       <nav class="sidebar-nav">
+    <div class="nav-section-label">Main</div>
+    <a class="nav-item " href="{% url 'student_dashboard' %}">
+        <span class="nav-icon">🏠</span> Dashboard
+    </a>
+    <a class="nav-item" href="{% url 'my_profile' %}">
+        <span class="nav-icon">👤</span> My Profile
+    </a>
+
+    <div class="nav-section-label">Academic</div>
+    <a class="nav-item active" href="{% url 'my_subjects' %}">
+        <span class="nav-icon">📚</span> My Subjects
+    </a>
+    <a class="nav-item" href="{% url 'student_notes' %}">
+        <span class="nav-icon">📄</span> Notes &amp; Resources
+    </a>
+    <a class="nav-item" href="{% url 'student_assignments' %}">
+        <span class="nav-icon">📋</span> Assignments
+    </a>
+    <a class="nav-item" href="{% url 'student_grades' %}">
+        <span class="nav-icon">📊</span> Grades &amp; Results
+    </a>
+    <a class="nav-item" href="{% url 'student_attendance' %}">
+        <span class="nav-icon">📅</span> Attendance
+    </a>
+    <a class="nav-item" href="{% url 'analysis' %}">
+        <span class="nav-icon">📈</span> Performance
+    </a>
+    <a class="nav-item" href="{% url 'report_card' %}">
+        <span class="nav-icon">🧾</span> Report Card
+    </a>
+</nav>
+       <div class="sidebar-footer">
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="logout-btn" style="background: none; border: none; color: #6c757d; cursor: pointer; font-family: 'Lexend', sans-serif; font-size: 0.95rem; font-weight: 600;"><span>🚪</span> Logout</button>
+        </form>
+    </div>
+    </aside>
+
+    <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+    <!-- MAIN -->
+    <div class="main">
+        <header class="topbar">
+            <div style="display:flex;align-items:center;gap:16px;">
+                <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+                <div class="topbar-left">
+                    <h2>MY SUBJECTS</h2>
+                    <p>{{ profile.course.name|default:"No Course Assigned" }}</p>
+                </div>
+            </div>
+            <div class="topbar-right">
+                <div class="topbar-avatar">
+                    {% if profile.photo %}
+                        <img src="{{ profile.photo.url }}" alt="Student Photo">
+                    {% else %}
+                        {{ profile.name|slice:":1"|upper }}
+                    {% endif %}
+                </div>
+            </div>
+        </header>
+
+        <div class="content">
+
+            <!-- Page Header -->
+            <div class="page-header">
+                <div>
+                    <div class="page-title">ENROLLED SUBJECTS</div>
+                    <div class="page-subtitle">View details and materials for your current semester subjects.</div>
+                </div>
+            </div>
+
+            <!-- Summary Card -->
+            <div class="summary-card">
+                <div class="summary-item">
+                    <div class="summary-icon" style="background: rgba(0,78,137,0.1); color: var(--secondary);">📚</div>
+                    <div class="summary-text">
+                        <div class="val">{{ subjects.count }}</div>
+                        <div class="lbl">Assigned  Subjects</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subjects Grid -->
+            <div class="subjects-grid">
+                {% for subject in subjects %}
+                <div class="subject-card">
+                    <div class="subject-icon">📖</div>
+                    
+                    <div class="subject-name">{{ subject.name|upper }}</div>
+                    <div class="subject-code">{{ subject.code|default:"NO CODE" }}</div>
+                    
+                    <div class="subject-details">
+                        <div class="detail-row">
+                            <span class="detail-label">Teacher</span>
+                            <span class="detail-value">{{ subject.teacher.name|default:"Not Assigned" }}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Total Mark</span>
+                            <span class="detail-value">{{ subject.total_mark|default:"3" }}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Grade</span>
+                            <span class="badge-grade">{{ subject.grade|default:"Not Assigned"}}</span> <!-- Hardcoded for now, or pull from StudentMark -->
+                        </div>
+                    </div>
+                    
+                    <div class="card-footer">
+                        <a href=" {% url "student_grades" %} " class="btn-view" style="background:var(--secondary); color:white;">View Details</a>
+                    </div>
+                </div>
+                {% empty %}
+                <div style="grid-column: 1 / -1; text-align: center; padding: 60px 20px; background: white; border-radius: 16px; border: 1px dashed var(--border);">
+                    <div style="font-size: 3rem; margin-bottom: 15px;">📭</div>
+                    <h3 style="font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem; color: var(--dark);">NO SUBJECTS FOUND</h3>
+                    <p style="color: var(--text-light); font-size: 0.9rem;">You are not enrolled in any subjects yet. Contact your administrator.</p>
+                </div>
+                {% endfor %}
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('overlay').classList.toggle('show');
+        }
+    </script>
+    
+    {% include 'chatbot/floating_chatbot.html' %}
+</body>
+</html>

@@ -1,0 +1,48 @@
+
+{% extends "admin/index.html" %}
+
+{% block content %}
+
+{{ block.super }}
+
+{% if user.is_superuser %}
+<div class="module">
+    <table>
+        <caption>AI Chatbot Management</caption>
+
+        <tr>
+            <th scope="row">
+                <a href="{% url 'chat_view' %}">
+                    Open AI Chatbot
+                </a>
+            </th>
+            <td>Ask questions using uploaded PDF documents.</td>
+        </tr>
+
+        <tr>
+            <th scope="row">
+                <a href="{% url 'upload_document' %}">
+                    Upload PDF Documents
+                </a>
+            </th>
+            <td>Upload documents for the chatbot.</td>
+        </tr>
+        
+
+    </table>
+    <table>
+        <caption>Student Management</caption>
+
+        <tr>
+            <th scope="row">
+                <a href="{% url 'bulk_register_students' %}">
+                    Bulk Student Registration
+                </a>
+            </th>
+            <td>Register multiple students using an Excel file.</td>
+        </tr>
+    </table>
+</div>
+{% endif %}
+
+{% endblock %}

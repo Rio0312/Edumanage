@@ -1,0 +1,1342 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Management - EduManage</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+    --primary:#ff6b35;
+    --secondary:#004e89;
+    --dark:#1a1a2e;
+    --accent:#f7b801;
+    --light:#f0f4f8;
+    --white:#ffffff;
+    --text:#2d3748;
+    --text-light:#64748b;
+    --border:#e2e8f0;
+    --green:#48bb78;
+    --sidebar-w:260px;
+}
+
+body {
+    font-family:'Lexend',sans-serif;
+    background:var(--light);
+    color:var(--text);
+    min-height:100vh;
+}
+
+a { text-decoration:none; }
+
+/* SIDEBAR */
+.sidebar {
+    width:var(--sidebar-w);
+    background:linear-gradient(180deg,var(--dark),#0d2137);
+    display:flex;
+    flex-direction:column;
+    position:fixed;
+    top:0; left:0;
+    height:100vh;
+    z-index:200;
+    transition:transform .3s ease;
+    overflow-y:auto;
+}
+
+.sidebar-brand {
+    padding:28px 24px 20px;
+    border-bottom:1px solid rgba(255,255,255,.07);
+}
+
+.brand-logo {
+    font-family:'Bebas Neue',sans-serif;
+    font-size:2rem;
+    letter-spacing:4px;
+    color:white;
+}
+
+.brand-logo span { color:var(--primary); }
+
+.brand-tag {
+    font-size:.72rem;
+    color:rgba(255,255,255,.4);
+    letter-spacing:2px;
+    text-transform:uppercase;
+    margin-top:2px;
+}
+
+.sidebar-profile {
+    padding:20px 24px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    border-bottom:1px solid rgba(255,255,255,.07);
+}
+
+.profile-avatar {
+    width:46px;
+    height:46px;
+    border-radius:50%;
+    background:linear-gradient(135deg,var(--primary),var(--accent));
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Bebas Neue',sans-serif;
+    font-size:1.4rem;
+    color:white;
+    flex-shrink:0;
+    overflow:hidden;
+}
+
+.profile-avatar img {
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.profile-info { min-width:0; }
+
+.profile-info .name {
+    font-size:.9rem;
+    font-weight:600;
+    color:white;
+    overflow-wrap:anywhere;
+}
+
+.profile-info .id {
+    font-size:.75rem;
+    color:rgba(255,255,255,.45);
+    margin-top:3px;
+}
+
+.sidebar-nav { padding:20px 0; flex:1; }
+
+.nav-section-label {
+    font-size:.65rem;
+    font-weight:700;
+    color:rgba(255,255,255,.3);
+    letter-spacing:2px;
+    text-transform:uppercase;
+    padding:0 24px;
+    margin:16px 0 8px;
+}
+
+.nav-item {
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:12px 24px;
+    color:rgba(255,255,255,.6);
+    font-size:.88rem;
+    font-weight:500;
+    position:relative;
+    transition:all .25s;
+}
+
+.nav-item:hover,.nav-item.active {
+    color:white;
+    background:rgba(255,255,255,.07);
+}
+
+.nav-item.active::before,.nav-item:hover::before {
+    content:"";
+    position:absolute;
+    left:0; top:0; bottom:0;
+    width:3px;
+    background:var(--primary);
+}
+
+.nav-item.active .nav-icon { color:var(--primary); }
+.nav-icon { font-size:1.1rem; }
+
+.sidebar-footer {
+    padding:20px 24px;
+    border-top:1px solid rgba(255,255,255,.08);
+}
+
+.logout-btn {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    color:rgba(255,255,255,.6);
+    font-size:.88rem;
+}
+
+.logout-btn:hover { color:var(--primary); }
+
+/* MAIN */
+.main {
+    margin-left:var(--sidebar-w);
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+}
+
+.topbar {
+    background:white;
+    padding:0 32px;
+    min-height:70px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    border-bottom:1px solid var(--border);
+    position:sticky;
+    top:0;
+    z-index:100;
+    gap:16px;
+}
+
+.topbar-left h2 {
+    font-family:'Bebas Neue',sans-serif;
+    font-size:1.6rem;
+    letter-spacing:1.5px;
+    color:var(--dark);
+}
+
+.topbar-left p {
+    font-size:.76rem;
+    color:var(--text-light);
+}
+
+.topbar-right {
+    display:flex;
+    align-items:center;
+    gap:16px;
+}
+
+.topbar-avatar {
+    width:40px;
+    height:40px;
+    border-radius:50%;
+    background:linear-gradient(135deg,var(--primary),var(--accent));
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:white;
+    font-family:'Bebas Neue',sans-serif;
+    overflow:hidden;
+}
+
+.topbar-avatar img {
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.menu-toggle {
+    display:none;
+    width:40px;
+    height:40px;
+    border:none;
+    border-radius:10px;
+    background:var(--light);
+    cursor:pointer;
+    font-size:1.3rem;
+}
+
+.content { padding:32px; flex:1; }
+
+/* PAGE BANNER */
+.welcome-banner {
+    background:linear-gradient(135deg,var(--dark),var(--secondary));
+    border-radius:20px;
+    padding:32px 36px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:20px;
+    margin-bottom:28px;
+    position:relative;
+    overflow:hidden;
+    animation:fadeUp .5s ease;
+}
+
+.welcome-banner::before {
+    content:"";
+    position:absolute;
+    width:280px;
+    height:280px;
+    background:radial-gradient(circle,rgba(255,107,53,.25),transparent 70%);
+    top:-100px;
+    right:-40px;
+    border-radius:50%;
+}
+
+.wb-text,.wb-right { position:relative; z-index:1; }
+
+.wb-text h1 {
+    font-family:'Bebas Neue',sans-serif;
+    font-size:2.5rem;
+    color:white;
+    letter-spacing:2px;
+    line-height:1.1;
+}
+
+.wb-text h1 span { color:var(--primary); }
+
+.wb-text p {
+    color:rgba(255,255,255,.7);
+    font-size:.85rem;
+    margin-top:12px;
+}
+
+.wb-label {
+    font-size:.72rem;
+    color:rgba(255,255,255,.5);
+    text-transform:uppercase;
+    letter-spacing:1.5px;
+}
+
+.wb-date {
+    font-family:'Bebas Neue',sans-serif;
+    font-size:1.8rem;
+    color:white;
+    letter-spacing:2px;
+    margin-top:5px;
+}
+
+/* STATS */
+.stats-row {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:20px;
+    margin-bottom:28px;
+}
+
+.stat-card {
+    background:white;
+    border-radius:16px;
+    padding:22px;
+    display:flex;
+    align-items:center;
+    gap:15px;
+    box-shadow:0 2px 12px rgba(0,0,0,.04);
+    border:1px solid var(--border);
+    transition:.3s;
+}
+
+.stat-card:hover {
+    transform:translateY(-4px);
+    box-shadow:0 10px 25px rgba(0,0,0,.08);
+}
+
+.stat-icon-wrap {
+    width:48px;
+    height:48px;
+    border-radius:14px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:1.4rem;
+    flex-shrink:0;
+}
+
+.ic-orange { background:rgba(255,107,53,.12); }
+.ic-blue { background:rgba(0,78,137,.1); }
+.ic-yellow { background:rgba(247,184,1,.14); }
+
+.stat-info .value {
+    font-family:'Bebas Neue',sans-serif;
+    font-size:2rem;
+    color:var(--dark);
+    line-height:1;
+}
+
+.stat-info .label {
+    font-size:.75rem;
+    color:var(--text-light);
+    margin-top:5px;
+}
+
+/* CARDS */
+.card {
+    background:white;
+    border-radius:16px;
+    padding:25px;
+    box-shadow:0 2px 12px rgba(0,0,0,.04);
+    border:1px solid var(--border);
+    margin-bottom:25px;
+    min-width:0;
+    animation:fadeUp .5s ease both;
+}
+
+.card-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    margin-bottom:20px;
+    flex-wrap:wrap;
+}
+
+.card-title {
+    font-family:'Bebas Neue',sans-serif;
+    font-size:1.35rem;
+    color:var(--dark);
+    letter-spacing:1.5px;
+}
+
+.card-subtitle {
+    color:var(--text-light);
+    font-size:.75rem;
+    margin-top:4px;
+}
+
+.btn-primary-custom {
+    background:var(--primary);
+    color:white;
+    border:none;
+    padding:11px 18px;
+    border-radius:9px;
+    font-family:'Lexend',sans-serif;
+    font-size:.8rem;
+    font-weight:600;
+    cursor:pointer;
+    transition:.25s;
+}
+
+.btn-primary-custom:hover {
+    background:#e95725;
+    transform:translateY(-2px);
+}
+
+.btn-secondary-custom {
+    background:var(--light);
+    color:var(--text);
+    border:1px solid var(--border);
+    padding:10px 16px;
+    border-radius:9px;
+    font-size:.78rem;
+    cursor:pointer;
+}
+
+/* SEARCH */
+.search-row {
+    display:grid;
+    grid-template-columns:1.5fr 1fr auto auto;
+    gap:10px;
+    margin-bottom:20px;
+}
+
+.form-control,.form-select {
+    width:100%;
+    padding:11px 13px;
+    border:1px solid var(--border);
+    border-radius:9px;
+    font-family:'Lexend',sans-serif;
+    font-size:.78rem;
+    outline:none;
+    background:white;
+    color:var(--text);
+}
+
+.form-control:focus,.form-select:focus {
+    border-color:var(--secondary);
+    box-shadow:0 0 0 3px rgba(0,78,137,.08);
+}
+
+.form-label {
+    display:block;
+    font-size:.76rem;
+    font-weight:600;
+    margin-bottom:8px;
+    color:var(--text);
+}
+
+.form-group { margin-bottom:18px; }
+
+.form-section {
+    display:none;
+    margin-bottom:25px;
+}
+
+.form-section.show { display:block; }
+
+.form-grid {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:0 20px;
+}
+
+.form-full { grid-column:1/-1; }
+
+.form-note {
+    background:rgba(0,78,137,.07);
+    border-left:3px solid var(--secondary);
+    padding:13px 15px;
+    border-radius:8px;
+    font-size:.75rem;
+    color:var(--secondary);
+    margin-bottom:22px;
+}
+
+/* TABLE */
+.table-wrap { overflow-x:auto; }
+
+table {
+    width:100%;
+    border-collapse:collapse;
+    min-width:650px;
+}
+
+thead th {
+    text-align:left;
+    background:var(--light);
+    color:var(--text-light);
+    padding:15px 12px;
+    font-size:.68rem;
+    text-transform:uppercase;
+    letter-spacing:.7px;
+    white-space:nowrap;
+}
+
+tbody td {
+    padding:15px 12px;
+    border-bottom:1px solid var(--border);
+    font-size:.77rem;
+}
+
+tbody tr:hover { background:#fafbfd; }
+
+.student-cell {
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.student-avatar {
+    width:40px;
+    height:40px;
+    border-radius:50%;
+    object-fit:cover;
+    background:var(--light);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--primary);
+    flex-shrink:0;
+}
+
+.student-name {
+    font-weight:600;
+    color:var(--dark);
+}
+
+.student-small {
+    font-size:.68rem;
+    color:var(--text-light);
+    margin-top:3px;
+}
+
+.course-badge {
+    display:inline-block;
+    background:rgba(0,78,137,.09);
+    color:var(--secondary);
+    padding:6px 10px;
+    border-radius:20px;
+    font-size:.68rem;
+    font-weight:600;
+}
+
+.action-btn {
+    width:34px;
+    height:34px;
+    border:1px solid var(--border);
+    background:white;
+    color:var(--secondary);
+    border-radius:9px;
+    cursor:pointer;
+}
+
+.action-btn:hover {
+    background:var(--secondary);
+    color:white;
+}
+
+.empty-state {
+    text-align:center;
+    color:var(--text-light);
+    padding:35px 10px;
+    font-size:.82rem;
+}
+
+.alert {
+    padding:13px 16px;
+    margin-bottom:18px;
+    border-radius:10px;
+    font-size:.78rem;
+    background:#eaf7ef;
+    color:#267348;
+}
+
+.overlay {
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.5);
+    z-index:150;
+}
+
+.overlay.show { display:block; }
+
+.modal-backdrop-custom {
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(13,25,45,.6);
+    z-index:300;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+}
+
+.modal-backdrop-custom.show { display:flex; }
+
+.details-modal {
+    width:100%;
+    max-width:480px;
+    background:white;
+    border-radius:18px;
+    padding:28px;
+    box-shadow:0 15px 50px rgba(0,0,0,.2);
+}
+
+.details-modal h3 {
+    font-family:'Bebas Neue',sans-serif;
+    font-size:1.6rem;
+    letter-spacing:1px;
+    margin-bottom:20px;
+    color:var(--dark);
+}
+
+.detail-row {
+    padding:12px 0;
+    border-bottom:1px solid var(--border);
+    font-size:.8rem;
+}
+
+.detail-row span {
+    display:block;
+    color:var(--text-light);
+    font-size:.68rem;
+    margin-bottom:4px;
+}
+
+.modal-close {
+    float:right;
+    border:none;
+    background:var(--light);
+    width:32px;
+    height:32px;
+    border-radius:50%;
+    cursor:pointer;
+}
+
+@keyframes fadeUp {
+    from { opacity:0; transform:translateY(15px); }
+    to { opacity:1; transform:translateY(0); }
+}
+
+/* RESPONSIVE */
+@media(max-width:1200px) {
+    .stats-row { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+
+@media(max-width:900px) {
+    .sidebar { transform:translateX(-260px); }
+    .sidebar.open { transform:translateX(0); }
+    .main { margin-left:0; }
+    .menu-toggle {
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+    }
+}
+
+@media(max-width:650px) {
+    .content { padding:20px 15px; }
+    .topbar { padding:0 15px; }
+    .stats-row { grid-template-columns:1fr; gap:12px; }
+    .welcome-banner {
+        flex-direction:column;
+        align-items:flex-start;
+        padding:28px 24px;
+    }
+    .wb-text h1 { font-size:2.1rem; }
+    .wb-right { text-align:left; }
+    .search-row { grid-template-columns:1fr 1fr; }
+    .form-grid { grid-template-columns:1fr; }
+    .form-full { grid-column:auto; }
+    .card { padding:18px; }
+}
+/* --- DataTables Custom Styling --- */
+.dataTables_wrapper {
+    font-family: 'Lexend', sans-serif;
+    font-size: 0.8rem;
+    color: var(--text);
+    margin-top: 15px;
+}
+
+/* The Search Box */
+.dataTables_filter input {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 12px;
+    outline: none;
+    font-family: 'Lexend', sans-serif;
+    margin-left: 10px;
+}
+.dataTables_filter input:focus {
+    border-color: var(--secondary);
+    box-shadow: 0 0 0 3px rgba(0,78,137,.08);
+}
+
+/* The Pagination Buttons */
+.dataTables_wrapper .dataTables_paginate .paginate_button {
+    border: 1px solid var(--border) !important;
+    border-radius: 9px !important;
+    background: white !important;
+    color: var(--text) !important;
+    margin: 0 4px;
+    padding: 6px 12px !important;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button.current, 
+.dataTables_wrapper .dataTables_paginate .paginate_button.current:hover {
+    background: var(--primary) !important;
+    color: white !important;
+    border-color: var(--primary) !important;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+    background: var(--light) !important;
+    border-color: var(--secondary) !important;
+}
+ /* AI Chatbot button */
+.nav-ai {
+    margin: 10px 16px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    color: white;
+    background: linear-gradient(135deg, rgba(255,107,53,0.25), rgba(247,184,1,0.15));
+    border: 1px solid rgba(255,107,53,0.4);
+    transition: all 0.25s;
+}
+
+.nav-ai::before { display: none; }   /* hides the thin bar on the left */
+
+.nav-ai:hover {
+    background: linear-gradient(135deg, #ff6b35, #f7b801);
+    color: #1a1a2e;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(255,107,53,0.35);
+}
+
+.ai-badge {
+    margin-left: auto;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 3px 8px;
+    border-radius: 100px;
+    background: var(--primary);
+    color: white;
+}
+
+.nav-ai:hover .ai-badge {
+    background: #1a1a2e;
+}
+</style>
+<!-- DataTables CSS -->
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+
+<!-- jQuery (Required for DataTables) -->
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+
+<!-- DataTables JS -->
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+
+    <div class="sidebar-brand">
+        <div class="brand-logo">Edu<span>Manage</span></div>
+        <div class="brand-tag">Teacher Portal</div>
+    </div>
+
+    <div class="sidebar-profile">
+        <div class="profile-avatar">
+            {% if profile.photo %}
+                <img src="{{ profile.photo.url }}" alt="Teacher">
+            {% else %}
+                {{ profile.name|slice:":1"|upper }}
+            {% endif %}
+        </div>
+
+        <div class="profile-info">
+            <div class="name">{{ profile.name }}</div>
+            <div class="id">Teacher</div>
+        </div>
+    </div>
+
+<nav class="sidebar-nav">
+        <div class="nav-section-label">Main</div>
+
+        <a class="nav-item " href="{% url 'teacher_dashboard' %}">
+            <span class="nav-icon">🏠</span>
+            Dashboard
+        </a>
+        <a class="nav-item" href="{% url 'teacher_profile' %}"><span class="nav-icon">👤</span> Profile</a>
+        <div class="nav-section-label">Teaching</div>
+
+        <a class="nav-item" href="{% url 'course_details' %}">
+            <span class="nav-icon">📚</span>
+            Assigned Subjects
+        </a>
+        <a class="nav-item active" href="{% url 'teacher_student_list' %}">
+            <span class="nav-icon">👥</span>
+            Students
+        </a>
+        <a class="nav-item" href="{% url 'mark_attendance' %}">
+            <span class="nav-icon">📅</span>
+            Mark Attendance
+        </a>
+        <a class="nav-item" href="{% url 'attendance_report' %}">
+            <span class="nav-icon">📅</span>
+            Attendance Report
+        </a>
+        <a class="nav-item" href="{% url 'mark_entry' %}">
+            <span class="nav-icon">📝</span>
+            Mark Entry
+        </a>
+        <a class="nav-item " href="{% url 'student_performance' %}">
+            <span class="nav-icon">📊</span>
+            Student Performance
+        </a>
+        <a class="nav-item " href="{% url 'manage_notes' %}"><span class="nav-icon">🗂️</span> Manage Notes</a>
+        <a class="nav-item " href="{% url 'manage_assignments' %}"><span class="nav-icon">🗂️</span> Manage Assignments</a>
+
+        <div class="nav-section-label">AI Tools</div>
+           <a class="nav-item nav-ai" href="{% url 'upload_document' %}">
+    <span class="nav-icon">🤖</span>
+    Upload Document
+    <span class="ai-badge">AI</span>
+    </a>
+    <a class="nav-item nav-ai" href="{% url 'chat_view' %}">
+    <span class="nav-icon">🤖</span>
+    Chat with AI
+    <span class="ai-badge">AI</span>
+    </a> 
+
+    </nav>
+
+    <div class="sidebar-footer">
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="logout-btn" style="background: none; border: none; color: #6c757d; cursor: pointer; font-family: 'Lexend', sans-serif; font-size: 0.95rem; font-weight: 600;"><span>🚪</span> Logout</button>
+        </form>
+    </div>
+</aside>
+
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<!-- MAIN -->
+<div class="main">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+        <div style="display:flex;align-items:center;gap:16px;">
+            <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+
+            <div class="topbar-left">
+                <h2>STUDENT MANAGEMENT</h2>
+                <p>EduManage · Teacher Portal</p>
+            </div>
+        </div>
+
+        <div class="topbar-right">
+            <div class="topbar-avatar">
+                {% if profile.photo %}
+                    <img src="{{ profile.photo.url }}" alt="Teacher">
+                {% else %}
+                    {{ profile.name|slice:":1"|upper }}
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <main class="content">
+
+        <!-- WELCOME BANNER -->
+        <section class="welcome-banner">
+            <div class="wb-text">
+                <h1>
+                    MANAGE YOUR<br>
+                    <span>STUDENTS</span>
+                </h1>
+                <p>View student information, register new students and manage course assignments.</p>
+            </div>
+
+            <div class="wb-right">
+                <div class="wb-label">Teacher Portal</div>
+                <div class="wb-date">STUDENT DIRECTORY</div>
+            </div>
+        </section>
+
+        <!-- MESSAGES -->
+        {% for message in messages %}
+            <div class="alert">
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        <!-- STATISTICS -->
+        <section class="stats-row">
+
+            <div class="stat-card">
+                <div class="stat-icon-wrap ic-blue">👥</div>
+                <div class="stat-info">
+                    <div class="value">{{ students.count }}</div>
+                    <div class="label">Total Students</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon-wrap ic-orange">📚</div>
+                <div class="stat-info">
+                    <div class="value">{{ courses.count }}</div>
+                    <div class="label">Assigned Courses</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon-wrap ic-yellow">🎓</div>
+                <div class="stat-info">
+                    <div class="value">{{ students.count }}</div>
+                    <div class="label">Registered Students</div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- STUDENT DIRECTORY -->
+        <section class="card">
+
+            <div class="card-header">
+                <div>
+                    <div class="card-title">STUDENT DIRECTORY</div>
+                    <div class="card-subtitle">View and search students in your assigned courses.</div>
+                </div>
+
+                <button class="btn-primary-custom" onclick="toggleAddForm()">
+                    <i class="fas fa-plus"></i> Add Student
+                </button>
+            </div>
+
+            <!-- SEARCH -->
+            <form method="GET" class="search-row" onsubmit="return false;">
+
+                <input type="text"
+                       name="search"
+                       id="customSearch"
+                       onkeyup="searchTable()"
+                       class="form-control"
+                       placeholder="Search by student name or email">
+
+                <button type="submit" class="btn-primary-custom" onclick="searchTable()">
+                    <i class="fas fa-search"></i> Search
+                </button>
+
+               <button type="button" class="btn-secondary-custom" onclick="clearSearch()">
+                    <i class="fas fa-times"></i> Clear
+                </button>
+            </form>
+
+            <!-- STUDENT TABLE -->
+            <div class="table-wrap">
+                <table id="studentsTable" class="display" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Course</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for student in students %}
+                        <tr>
+                            <td>
+                                <div class="student-cell">
+                                    {% if student.photo %}
+                                        <img src="{{ student.photo.url }}" class="student-avatar" alt="Student">
+                                    {% else %}
+                                        <div class="student-avatar">
+                                            <i class="fas fa-user"></i>
+                                        </div>
+                                    {% endif %}
+
+                                    <div>
+                                        <div class="student-name">{{ student.name }}</div>
+                                        <div class="student-small">Student</div>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <td>{{ student.user.email }}</td>
+                            <td>{{ student.phone }}</td>
+
+                            <td>
+                                {% if student.course %}
+                                    <span class="course-badge">{{ student.course.name }}</span>
+                                {% else %}
+                                    <span class="student-small">Not assigned</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <button type="button" class="action-btn"
+                                    onclick="showDetails(this)"
+                                    data-student-id="{{ student.id }}"
+                                    data-name="{{ student.name }}"
+                                    data-email="{{ student.user.email }}"
+                                    data-phone="{{ student.phone }}"
+                                    data-dob="{{ student.date_of_birth |date:'Y-m-d' }}"
+                                    data-gender="{{ student.gender }}"
+                                    data-course="{{ student.course.name|default:'' }}"
+                                    data-course-id="{{ student.course.id|default:'' }}"
+                                    data-address="{{ student.address|default:'Not provided' }}"
+                                    title="View details">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ADD STUDENT FORM -->
+        <section class="card form-section" id="addStudentForm">
+
+            <div class="card-header">
+                <div>
+                    <div class="card-title">ADD NEW STUDENT</div>
+                    <div class="card-subtitle">Create a student account and assign a course.</div>
+                </div>
+
+                <button type="button" class="btn-secondary-custom" onclick="toggleAddForm()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="form-note">
+                <i class="fas fa-info-circle"></i>
+                A student login account will be created using the email and password entered below.
+            </div>
+
+            <form method="POST" action="{% url 'teacher_student_list' %}" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label class="form-label">Full Name *</label>
+                        <input type="text" name="name" class="form-control"
+                               placeholder="Enter student name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Email Address *</label>
+                        <input type="email" name="email" class="form-control"
+                               placeholder="student@example.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Password *</label>
+                        <input type="password" name="password" class="form-control"
+                               placeholder="Create initial password" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Phone Number *</label>
+                        <input type="tel" name="phone" class="form-control"
+                               placeholder="Enter phone number" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Date of Birth *</label>
+                        <input type="date" name="dob" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Gender *</label>
+                        <select name="gender" class="form-select" required>
+                            <option value="">Select Gender</option>
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Course *</label>
+                        <select name="course" class="form-select" required>
+                            <option value="">Select Course</option>
+                            {% for course in courses %}
+                            <option value="{{ course.id }}">{{ course.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Profile Photo</label>
+                        <input type="file" name="photo" class="form-control" accept="image/*">
+                    </div>
+
+                    <div class="form-group form-full">
+                        <label class="form-label">Address</label>
+                        <textarea name="address" class="form-control" rows="3"
+                                  placeholder="Enter student address"></textarea>
+                    </div>
+
+                </div>
+
+                <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:10px;">
+                    <button type="button" class="btn-secondary-custom" onclick="toggleAddForm()">
+                        Cancel
+                    </button>
+
+                    <button type="submit" class="btn-primary-custom">
+                        <i class="fas fa-save"></i> Save Student
+                    </button>
+                </div>
+
+            </form>
+        </section>
+
+    </main>
+</div>
+
+<!-- STUDENT DETAILS MODAL -->
+<div class="modal-backdrop-custom" id="detailsModal">
+    <div class="details-modal">
+
+        <button class="modal-close" onclick="closeDetails()">
+            <i class="fas fa-times"></i>
+        </button>
+
+        <h3 id="modalTitle">STUDENT DETAILS</h3>
+
+        <!-- ============ VIEW MODE ============ -->
+        <div id="viewMode">
+            <div class="detail-row"><span>Student Name</span><strong id="detailName"></strong></div>
+            <div class="detail-row"><span>Email Address</span><strong id="detailEmail"></strong></div>
+            <div class="detail-row"><span>Phone Number</span><strong id="detailPhone"></strong></div>
+            <div class="detail-row"><span>Date of Birth</span><strong id="detailDob"></strong></div>
+            <div class="detail-row"><span>Gender</span><strong id="detailGender"></strong></div>
+            <div class="detail-row"><span>Course</span><strong id="detailCourse"></strong></div>
+            <div class="detail-row"><span>Address</span><strong id="detailAddress"></strong></div>
+
+            <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px;">
+                <button type="button" class="btn-secondary-custom" onclick="closeDetails()">
+                    Close
+                </button>
+                <button type="button" class="btn-primary-custom" onclick="enterEditMode()">
+                    <i class="fas fa-pen"></i> Edit
+                </button>
+            </div>
+        </div>
+
+        <!-- ============ EDIT MODE ============ -->
+        <div id="editMode" style="display:none;">
+            <form method="POST" id="editStudentForm" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label class="form-label">Full Name *</label>
+                    <input type="text" name="name" id="editName" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email *</label>
+                    <input type="email" name="email" id="editEmail" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Phone</label>
+                    <input type="tel" name="phone" id="editPhone" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Date of Birth *</label>
+                    <input type="date" name="date_of_birth" id="editDob" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Gender *</label>
+                    <select name="gender" id="editGender" class="form-select" required>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Course</label>
+                    <select name="course" id="editCourse" class="form-select" required>
+                        <option value="">— Select Course —</option>
+                        {% for course in courses %}
+                        <option value="{{ course.id }}">{{ course.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Address</label>
+                    <textarea name="address" id="editAddress" class="form-control" rows="2"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Change Photo</label>
+                    <input type="file" name="photo" id="editPhoto" class="form-control" accept="image/*">
+                </div>
+
+                <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px;">
+                    <button type="button" class="btn-secondary-custom" onclick="exitEditMode()">
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn-primary-custom">
+                        <i class="fas fa-save"></i> Save
+                    </button>
+                </div>
+            </form>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    function searchTable() {
+    let query = document.getElementById('customSearch').value;
+    // Tells DataTables to filter using the text from your input
+    table.search(query).draw(); 
+}
+
+function clearSearch() {
+    document.getElementById('customSearch').value = '';
+    // Tells DataTables to reset the search
+    table.search('').draw(); 
+}
+    // Initialize DataTable
+    let table;
+$(document).ready(function() {
+    table = $('#studentsTable').DataTable({
+        "pageLength": 10,           // Show 10 students per page
+        "ordering": true,           // Allow clicking headers to sort
+        "searching": true,          // Enable the search box
+        "lengthChange": false,      // Hide the "Show X entries" dropdown (optional)
+        "dom": 'rtip',
+        "language": {
+            "search": "",           // Removes the text "Search:" next to the box
+            "searchPlaceholder": "Search students...",
+            "emptyTable": "No students found.",
+            "info": "Showing _START_ to _END_ of _TOTAL_ students",
+            "paginate": {
+                "previous": "Prev",
+                "next": "Next"
+            }
+        }
+    });
+});
+function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('overlay').classList.toggle('show');
+}
+
+function toggleAddForm() {
+    const form = document.getElementById('addStudentForm');
+    form.classList.toggle('show');
+
+    if (form.classList.contains('show')) {
+        form.scrollIntoView({behavior:'smooth',block:'start'});
+    }
+}
+
+let currentStudentId = null;
+
+function showDetails(button) {
+    currentStudentId = button.dataset.studentId;
+
+    // ---- Fill view mode ----
+    document.getElementById('detailName').textContent    = button.dataset.name;
+    document.getElementById('detailEmail').textContent   = button.dataset.email;
+    document.getElementById('detailPhone').textContent   = button.dataset.phone || '—';
+    document.getElementById('detailDob').textContent     = button.dataset.dob || '—';
+    document.getElementById('detailGender').textContent  = capitalize(button.dataset.gender);
+    document.getElementById('detailCourse').textContent  = button.dataset.course;
+    document.getElementById('detailAddress').textContent = button.dataset.address || '—';
+
+    // ---- Pre-fill edit form ----
+    document.getElementById('editName').value    = button.dataset.name;
+    document.getElementById('editEmail').value   = button.dataset.email;
+    document.getElementById('editPhone').value   = button.dataset.phone;
+    document.getElementById('editDob').value     = button.dataset.dob;
+    document.getElementById('editGender').value  = button.dataset.gender;
+    document.getElementById('editCourse').value  = button.dataset.courseId;
+    document.getElementById('editAddress').value = button.dataset.address;
+    document.getElementById('editPhoto').value   = '';
+
+    // ---- Form action → correct URL ----
+    document.getElementById('editStudentForm').action =
+        `/teacher/students/${currentStudentId}/edit/`;
+
+    // ---- Show view mode ----
+    document.getElementById('modalTitle').textContent = 'STUDENT DETAILS';
+    document.getElementById('viewMode').style.display = 'block';
+    document.getElementById('editMode').style.display = 'none';
+
+    document.getElementById('detailsModal').classList.add('show');
+}
+
+function enterEditMode() {
+    document.getElementById('modalTitle').textContent = 'EDIT STUDENT';
+    document.getElementById('viewMode').style.display = 'none';
+    document.getElementById('editMode').style.display = 'block';
+}
+
+function exitEditMode() {
+    document.getElementById('modalTitle').textContent = 'STUDENT DETAILS';
+    document.getElementById('viewMode').style.display = 'block';
+    document.getElementById('editMode').style.display = 'none';
+}
+
+function closeDetails() {
+    document.getElementById('detailsModal').classList.remove('show');
+    currentStudentId = null;
+}
+
+function capitalize(s) {
+    return s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
+}
+
+document.getElementById('detailsModal').addEventListener('click',function(event) {
+    if(event.target === this) closeDetails();
+});
+
+// Reopen the form after a server-side validation error.
+{% for message in messages %}
+{% if message.tags == 'error' %}
+document.getElementById('addStudentForm').classList.add('show');
+{% endif %}
+{% endfor %}
+</script>
+
+</body>
+</html>

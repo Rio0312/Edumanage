@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Dashboard - EduManage</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #ff6b35;
+            --secondary: #004e89;
+            --dark: #1a1a2e;
+            --accent: #f7b801;
+            --light: #f0f4f8;
+            --white: #ffffff;
+            --text: #2d3748;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --green: #48bb78;
+            --sidebar-w: 260px;
+        }
+
+        body {
+            font-family: 'Lexend', sans-serif;
+            background: var(--light);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: var(--sidebar-w);
+            background: linear-gradient(180deg, var(--dark), #0d2137);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            z-index: 200;
+            transition: transform 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .sidebar-brand {
+            padding: 28px 24px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+        }
+
+        .brand-logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2rem;
+            letter-spacing: 4px;
+            color: white;
+        }
+
+        .brand-logo span {
+            color: var(--primary);
+        }
+
+        .brand-tag {
+            font-size: 0.72rem;
+            color: rgba(255,255,255,0.4);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        .sidebar-profile {
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+        }
+
+        .profile-avatar {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.4rem;
+            color: white;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-info {
+            min-width: 0;
+        }
+
+        .profile-info .name {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: white;
+            overflow-wrap: anywhere;
+        }
+
+        .profile-info .id {
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.45);
+            margin-top: 3px;
+        }
+
+        .sidebar-nav {
+            padding: 20px 0;
+            flex: 1;
+        }
+
+        .nav-section-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: rgba(255,255,255,0.3);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding: 0 24px;
+            margin: 16px 0 8px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 24px;
+            color: rgba(255,255,255,0.6);
+            font-size: 0.88rem;
+            font-weight: 500;
+            position: relative;
+            transition: all 0.25s;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            color: white;
+            background: rgba(255,255,255,0.07);
+        }
+
+        .nav-item.active::before,
+        .nav-item:hover::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: var(--primary);
+        }
+
+        .nav-item.active .nav-icon {
+            color: var(--primary);
+        }
+
+        .nav-icon {
+            font-size: 1.1rem;
+        }
+
+        .sidebar-footer {
+            padding: 20px 24px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .logout-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: rgba(255,255,255,0.6);
+            font-size: 0.88rem;
+            transition: color 0.3s;
+        }
+
+        .logout-btn:hover {
+            color: var(--primary);
+        }
+
+        /* MAIN CONTENT */
+        .main {
+            margin-left: var(--sidebar-w);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            background: white;
+            padding: 0 32px;
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            gap: 16px;
+        }
+
+        .topbar-left h2 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.6rem;
+            letter-spacing: 1.5px;
+            color: var(--dark);
+        }
+
+        .topbar-left p {
+            font-size: 0.76rem;
+            color: var(--text-light);
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .topbar-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.1rem;
+            overflow: hidden;
+        }
+
+        .topbar-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .menu-toggle {
+            display: none;
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 10px;
+            background: var(--light);
+            cursor: pointer;
+            font-size: 1.3rem;
+        }
+
+        .content {
+            padding: 32px;
+            flex: 1;
+        }
+
+        /* WELCOME BANNER */
+        .welcome-banner {
+            background: linear-gradient(135deg, var(--dark), var(--secondary));
+            border-radius: 20px;
+            padding: 36px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 28px;
+            position: relative;
+            overflow: hidden;
+            animation: fadeUp 0.5s ease;
+        }
+
+        .welcome-banner::before {
+            content: "";
+            position: absolute;
+            width: 280px;
+            height: 280px;
+            background: radial-gradient(circle, rgba(255,107,53,0.25), transparent 70%);
+            top: -100px;
+            right: -40px;
+            border-radius: 50%;
+        }
+
+        .wb-text,
+        .wb-right {
+            position: relative;
+            z-index: 1;
+        }
+
+        .wb-text h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2.6rem;
+            color: white;
+            letter-spacing: 2px;
+            line-height: 1.1;
+            overflow-wrap: anywhere;
+        }
+
+        .wb-text h1 span {
+            color: var(--primary);
+        }
+
+        .wb-text p {
+            color: rgba(255,255,255,0.7);
+            font-size: 0.9rem;
+            margin-top: 12px;
+        }
+
+        .wb-semester {
+            font-size: 0.72rem;
+            color: rgba(255,255,255,0.5);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .wb-date {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.8rem;
+            color: white;
+            letter-spacing: 2px;
+            margin-top: 5px;
+        }
+
+        /* STATS */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 22px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+            border: 1px solid var(--border);
+            transition: transform 0.3s, box-shadow 0.3s;
+            animation: fadeUp 0.5s ease both;
+            min-width: 0;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        }
+
+        .stat-icon-wrap {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            flex-shrink: 0;
+        }
+
+        .ic-orange { background: rgba(255,107,53,0.12); }
+        .ic-blue { background: rgba(0,78,137,0.1); }
+        .ic-yellow { background: rgba(247,184,1,0.14); }
+        .ic-green { background: rgba(72,187,120,0.12); }
+
+        .stat-info .value {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2rem;
+            color: var(--dark);
+            line-height: 1;
+        }
+
+        .stat-info .label {
+            font-size: 0.75rem;
+            color: var(--text-light);
+            margin-top: 5px;
+        }
+
+        /* CARDS */
+        .two-col {
+            display: grid;
+            grid-template-columns: 1.3fr 1fr;
+            gap: 24px;
+            margin-bottom: 28px;
+        }
+
+        .three-col {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 24px;
+            margin-bottom: 28px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+            border: 1px solid var(--border);
+            min-width: 0;
+            animation: fadeUp 0.5s ease both;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.35rem;
+            color: var(--dark);
+            letter-spacing: 1.5px;
+        }
+
+        .card-link {
+            font-size: 0.78rem;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .card-link:hover {
+            color: var(--secondary);
+        }
+
+        /* QUICK ACTIONS */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .qa-card {
+            background: white;
+            border-radius: 16px;
+            padding: 23px 16px;
+            text-align: center;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+            transition: all 0.3s;
+        }
+
+        .qa-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        }
+
+        .qa-icon {
+            font-size: 2.2rem;
+            margin-bottom: 12px;
+        }
+
+        .qa-label {
+            color: var(--dark);
+            font-size: 0.86rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .qa-desc {
+            color: var(--text-light);
+            font-size: 0.73rem;
+        }
+
+        /* CLASS LIST */
+        .class-list,
+        .schedule-list,
+        .notice-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .class-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px;
+            border-radius: 12px;
+            background: var(--light);
+            transition: background 0.3s;
+        }
+
+        .class-item:hover {
+            background: #e8edf5;
+        }
+
+        .class-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--secondary), #0077b6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        .class-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .class-name {
+            font-size: 0.86rem;
+            font-weight: 600;
+            color: var(--dark);
+            overflow-wrap: anywhere;
+        }
+
+        .class-code {
+            font-size: 0.73rem;
+            color: var(--text-light);
+            margin-top: 4px;
+        }
+
+        .class-count {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.35rem;
+            color: var(--dark);
+        }
+
+        /* SCHEDULE */
+        .sched-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px;
+            border-radius: 12px;
+            background: var(--light);
+        }
+
+        .sched-time {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 0.95rem;
+            color: var(--secondary);
+            min-width: 65px;
+        }
+
+        .sched-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .sched-name {
+            font-size: 0.83rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .sched-meta {
+            font-size: 0.72rem;
+            color: var(--text-light);
+            margin-top: 4px;
+        }
+
+        .sched-badge {
+            padding: 4px 9px;
+            border-radius: 100px;
+            font-size: 0.67rem;
+            font-weight: 700;
+        }
+
+        .badge-done {
+            background: var(--border);
+            color: var(--text-light);
+        }
+
+        .badge-next {
+            background: rgba(0,78,137,0.1);
+            color: var(--secondary);
+        }
+
+        /* NOTICES */
+        .notice-item {
+            padding: 14px;
+            border-radius: 12px;
+            background: var(--light);
+            border-left: 4px solid var(--primary);
+        }
+
+        .notice-item:nth-child(2) {
+            border-left-color: var(--secondary);
+        }
+
+        .notice-item:nth-child(3) {
+            border-left-color: var(--accent);
+        }
+
+        .ntitle {
+            font-size: 0.83rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .ndate {
+            font-size: 0.72rem;
+            color: var(--text-light);
+            margin-top: 5px;
+        }
+
+        .empty-state {
+            color: var(--text-light);
+            font-size: 0.85rem;
+            padding: 15px 0;
+            line-height: 1.6;
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 150;
+        }
+
+        .overlay.show {
+            display: block;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 1200px) {
+            .stats-row {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .quick-actions {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .three-col {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                transform: translateX(-260px);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main {
+                margin-left: 0;
+            }
+
+            .menu-toggle {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .two-col {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .content {
+                padding: 20px 15px;
+            }
+
+            .topbar {
+                padding: 0 15px;
+            }
+
+            .stats-row {
+                gap: 12px;
+            }
+
+            .stat-card {
+                padding: 15px 12px;
+                gap: 10px;
+            }
+
+            .stat-icon-wrap {
+                width: 38px;
+                height: 38px;
+                font-size: 1.1rem;
+            }
+
+            .stat-info .value {
+                font-size: 1.65rem;
+            }
+
+            .stat-info .label {
+                font-size: 0.68rem;
+            }
+
+            .three-col,
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+
+            .welcome-banner {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 28px 24px;
+            }
+
+            .wb-text h1 {
+                font-size: 2.1rem;
+            }
+
+            .wb-right {
+                text-align: left;
+            }
+
+            .topbar-left h2 {
+                font-size: 1.35rem;
+            }
+
+            .topbar-left p {
+                font-size: 0.68rem;
+            }
+
+            .card {
+                padding: 18px;
+            }
+        }
+        /* AI Chatbot button */
+.nav-ai {
+    margin: 10px 16px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    color: white;
+    background: linear-gradient(135deg, rgba(255,107,53,0.25), rgba(247,184,1,0.15));
+    border: 1px solid rgba(255,107,53,0.4);
+    transition: all 0.25s;
+}
+
+.nav-ai::before { display: none; }   /* hides the thin bar on the left */
+
+.nav-ai:hover {
+    background: linear-gradient(135deg, #ff6b35, #f7b801);
+    color: #1a1a2e;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(255,107,53,0.35);
+}
+
+.ai-badge {
+    margin-left: auto;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 3px 8px;
+    border-radius: 100px;
+    background: var(--primary);
+    color: white;
+}
+
+.nav-ai:hover .ai-badge {
+    background: #1a1a2e;
+}
+    </style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+
+    <div class="sidebar-brand">
+        <div class="brand-logo">Edu<span>Manage</span></div>
+        <div class="brand-tag">Teacher Portal</div>
+    </div>
+
+    <div class="sidebar-profile">
+        <div class="profile-avatar">
+            {% if profile.photo %}
+                <img src="{{ profile.photo.url }}" alt="Teacher Photo">
+            {% else %}
+                {{ profile.name|slice:":1"|upper }}
+            {% endif %}
+        </div>
+
+        <div class="profile-info">
+            <div class="name">{{ profile.name }}</div>
+            <div class="id">Teacher</div>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+        <div class="nav-section-label">Main</div>
+
+        <a class="nav-item active" href="{% url 'teacher_dashboard' %}">
+            <span class="nav-icon">🏠</span>
+            Dashboard
+        </a>
+        <a class="nav-item" href="{% url 'teacher_profile' %}"><span class="nav-icon">👤</span> Profile</a>
+        <div class="nav-section-label">Teaching</div>
+
+        <a class="nav-item" href="{% url 'course_details' %}">
+            <span class="nav-icon">📚</span>
+            Assigned Subjects
+        </a>
+        <a class="nav-item" href="{% url 'teacher_student_list' %}">
+            <span class="nav-icon">👥</span>
+            Students
+        </a>
+        <a class="nav-item" href="{% url 'mark_attendance' %}">
+            <span class="nav-icon">📅</span>
+            Mark Attendance
+        </a>
+        <a class="nav-item" href="{% url 'attendance_report' %}">
+            <span class="nav-icon">📅</span>
+            Attendance Report
+        </a>
+        <a class="nav-item" href="{% url 'mark_entry' %}">
+            <span class="nav-icon">📝</span>
+            Mark Entry
+        </a>
+        <a class="nav-item" href="{% url 'student_performance' %}">
+            <span class="nav-icon">📊</span>
+            Student Performance
+        </a>
+
+        <a class="nav-item " href="{% url 'manage_notes' %}"><span class="nav-icon">🗂️</span> Manage Notes</a>
+        <a class="nav-item " href="{% url 'manage_assignments' %}"><span class="nav-icon">🗂️</span> Manage Assignments</a>
+
+        <div class="nav-section-label">AI Tools</div>
+           <a class="nav-item nav-ai" href="{% url 'upload_document' %}">
+    <span class="nav-icon">🤖</span>
+    Upload Document
+    <span class="ai-badge">AI</span>
+    </a>
+    <a class="nav-item nav-ai" href="{% url 'chat_view' %}">
+    <span class="nav-icon">🤖</span>
+    Chat with AI
+    <span class="ai-badge">AI</span>
+    </a> 
+
+    </nav>
+
+    <div class="sidebar-footer">
+        <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="logout-btn" style="background: none; border: none; color: #6c757d; cursor: pointer; font-family: 'Lexend', sans-serif; font-size: 0.95rem; font-weight: 600;"><span>🚪</span> Logout</button>
+        </form>
+    </div>
+
+</aside>
+
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<!-- MAIN -->
+<div class="main">
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+        <div style="display:flex;align-items:center;gap:16px;">
+            <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Toggle menu">☰</button>
+
+            <div class="topbar-left">
+                <h2>TEACHER DASHBOARD</h2>
+                <p>EduManage · Teacher Portal</p>
+            </div>
+        </div>
+
+        <div class="topbar-right">
+            <div class="topbar-avatar">
+                {% if profile.photo %}
+                    <img src="{{ profile.photo.url }}" alt="Teacher Photo">
+                {% else %}
+                    {{ profile.name|slice:":1"|upper }}
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENT -->
+    <main class="content">
+
+        <!-- WELCOME BANNER -->
+        <section class="welcome-banner">
+            <div class="wb-text">
+                <h1>
+                    WELCOME BACK,<br>
+                    <span>{{ profile.name|upper }}</span>
+                </h1>
+                <p>Manage your courses, students, attendance and academic activities.</p>
+            </div>
+
+            <div class="wb-right">
+                <div class="wb-semester">Teacher Portal</div>
+                <div class="wb-date">EDUMANAGE</div>
+            </div>
+        </section>
+
+        <!-- STAT CARDS -->
+        <section class="stats-row">
+
+            <div class="stat-card">
+                <div class="stat-icon-wrap ic-blue">👥</div>
+                <div class="stat-info">
+                    <div class="value">{{ students.count }}</div>
+                    <div class="label">Total Students</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon-wrap ic-yellow">📖</div>
+                <div class="stat-info">
+                    <div class="value">{{ subjects.count }}</div>
+                    <div class="label">Teaching Subjects</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon-wrap ic-orange">📝</div>
+                <div class="stat-info">
+                    <div class="value">0</div>
+                    <div class="label">Pending Reviews</div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- QUICK ACTIONS -->
+        <section class="quick-actions">
+
+            <a class="qa-card" href="{% url 'course_details' %}">
+                <div class="qa-icon">📚</div>
+                <div class="qa-label">Manage Courses</div>
+                <div class="qa-desc">View courses and subjects</div>
+            </a>
+
+            <a class="qa-card" href="{% url 'course_details' %}">
+                <div class="qa-icon">👥</div>
+                <div class="qa-label">View Students</div>
+                <div class="qa-desc">View student information</div>
+            </a>
+
+            <a class="qa-card" href="{% url 'mark_attendance' %}">
+                <div class="qa-icon">📅</div>
+                <div class="qa-label">Attendance</div>
+                <div class="qa-desc">Record student attendance</div>
+            </a>
+           
+
+            <a class="qa-card" href="{% url 'mark_entry' %}">
+                <div class="qa-icon">📊</div>
+                <div class="qa-label">Mark Entry</div>
+                <div class="qa-desc">Manage student marks</div>
+            </a>
+
+        </section>
+
+        <!-- COURSES AND SCHEDULE -->
+        <section class="two-col">
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Subjects</div>
+
+                    <a class="card-link" href="{% url 'course_details' %}">View All →</a>
+                </div>
+
+                <div class="class-list">
+                    {% for course in courses %}
+                        <div class="class-item">
+                            <div class="class-icon">📘</div>
+
+                            <div class="class-info">
+                                <div class="class-name">{{ course.name }}</div>
+                                <div class="class-code">
+                                    {{ course.code }} · Semester {{ course.semester }}
+                                </div>
+                            </div>
+
+                            <div class="class-count">
+                                {{ course.subjects.count }}
+                            </div>
+                        </div>
+                    {% empty %}
+                        <p class="empty-state">
+                            No courses have been added yet.
+                        </p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">QUICK INFORMATION</div>
+                </div>
+
+                <div class="schedule-list">
+                    <div class="sched-item">
+                        <div class="sched-time">PROFILE</div>
+                        <div class="sched-info">
+                            <div class="sched-name">{{ profile.name }}</div>
+                            <div class="sched-meta">{{ request.user.email }}</div>
+                        </div>
+                        <span class="sched-badge badge-done">Active</span>
+                    </div>
+
+                    <div class="sched-item">
+                        <div class="sched-time">ROLE</div>
+                        <div class="sched-info">
+                            <div class="sched-name">{{ profile.get_role_display }}</div>
+                            <div class="sched-meta">Account type</div>
+                        </div>
+                    </div>
+
+                    <div class="sched-item">
+                        <div class="sched-time">COURSE</div>
+                        <div class="sched-info">
+                            {% if profile.course %}
+                                <div class="sched-name">{{ profile.course.name }}</div>
+                                <div class="sched-meta">{{ profile.course.code }}</div>
+                            {% else %}
+                                <div class="sched-name">No course assigned</div>
+                                <div class="sched-meta">Contact the administrator</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- NOTICES AND ACTIVITIES -->
+        <section class="three-col">
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">ATTENDANCE</div>
+                </div>
+
+                <div class="notice-list">
+                    <div class="notice-item">
+                        <div class="ntitle">Attendance Management</div>
+                        <div class="ndate">
+                            Record and review student attendance here when the feature is implemented.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">MARKS MANAGEMENT</div>
+                </div>
+
+                <div class="notice-list">
+                    <div class="notice-item">
+                        <div class="ntitle">Student Marks</div>
+                        <div class="ndate">
+                            Add and review marks when the marks module is available.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">STUDENT REPORTS</div>
+                </div>
+
+                <div class="notice-list">
+                    <div class="notice-item">
+                        <div class="ntitle">Academic Reports</div>
+                        <div class="ndate">
+                            Student reports will appear here after the reports module is connected.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+</div>
+
+<script>
+    function toggleSidebar() {
+        document.getElementById('sidebar').classList.toggle('open');
+        document.getElementById('overlay').classList.toggle('show');
+    }
+</script>
+{% include 'chatbot/floating_chatbot.html' %}
+</body>
+</html>

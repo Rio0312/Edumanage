@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduManage AI Chatbot</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #ff6b35; --secondary: #004e89; --dark: #1a1a2e;
+            --accent: #f7b801; --light: #f0f4f8; --white: #ffffff;
+            --text: #2d3748; --text-light: #64748b; --border: #e2e8f0;
+        }
+        html, body { height: 100%; }
+        body { font-family: 'Lexend', sans-serif; background: var(--light); color: var(--text); display: flex; flex-direction: column; }
+        a { text-decoration: none; }
+
+        /* TOP BAR */
+        .topbar { background: white; padding: 0 32px; min-height: 70px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); gap: 16px; flex-shrink: 0; }
+        .brand-logo { font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; letter-spacing: 4px; color: var(--dark); }
+        .brand-logo span { color: var(--primary); }
+        .top-actions { display: flex; gap: 10px; }
+        .top-btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border: 1px solid var(--border); border-radius: 9px; background: var(--light); color: var(--text); font-size: 0.82rem; font-weight: 600; transition: 0.25s; }
+        .top-btn:hover { border-color: var(--secondary); color: var(--secondary); }
+
+        /* CHAT CARD */
+        .page { flex: 1; min-height: 0; padding: 24px; display: flex; justify-content: center; }
+        .chat { width: 100%; max-width: 860px; background: white; border: 1px solid var(--border); border-radius: 20px; box-shadow: 0 8px 30px rgba(0,0,0,0.07); display: flex; flex-direction: column; overflow: hidden; }
+
+        .chat-header { background: linear-gradient(135deg, var(--dark), var(--secondary)); padding: 20px 26px; display: flex; align-items: center; gap: 14px; position: relative; overflow: hidden; flex-shrink: 0; }
+        .chat-header::before { content: ""; position: absolute; width: 220px; height: 220px; background: radial-gradient(circle, rgba(255,107,53,0.28), transparent 70%); top: -90px; right: -30px; border-radius: 50%; }
+        .bot-avatar { width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--accent)); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; flex-shrink: 0; position: relative; z-index: 1; }
+        .chat-header .info { position: relative; z-index: 1; }
+        .chat-header h1 { font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; letter-spacing: 2px; color: white; line-height: 1.1; }
+        .chat-header p { font-size: 0.76rem; color: rgba(255,255,255,0.7); margin-top: 3px; display: flex; align-items: center; gap: 6px; }
+        .online-dot { width: 8px; height: 8px; border-radius: 50%; background: #48bb78; display: inline-block; }
+
+        /* MESSAGES */
+        .messages { flex: 1; overflow-y: auto; padding: 26px; display: flex; flex-direction: column; gap: 18px; background: #fafbfd; }
+        .msg { display: flex; gap: 12px; max-width: 85%; animation: pop .3s ease both; }
+        .msg.user { align-self: flex-end; flex-direction: row-reverse; }
+        .avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.05rem; flex-shrink: 0; }
+        .msg.bot .avatar { background: linear-gradient(135deg, var(--primary), var(--accent)); }
+        .msg.user .avatar { background: var(--secondary); color: white; font-size: 0.85rem; font-weight: 700; }
+        .bubble { padding: 14px 18px; border-radius: 16px; font-size: 0.9rem; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+        .msg.bot .bubble { background: white; border: 1px solid var(--border); border-top-left-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        .msg.user .bubble { background: var(--secondary); color: white; border-top-right-radius: 4px; }
+        .label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; color: var(--text-light); margin-bottom: 6px; }
+
+        /* SUGGESTIONS */
+        .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+        .chip { padding: 8px 14px; border: 1px solid var(--border); border-radius: 100px; background: white; color: var(--secondary); font-family: 'Lexend', sans-serif; font-size: 0.78rem; font-weight: 500; cursor: pointer; transition: 0.2s; }
+        .chip:hover { background: var(--secondary); color: white; border-color: var(--secondary); }
+
+        /* TYPING DOTS */
+        .typing { display: none; }
+        .typing.show { display: flex; }
+        .dots { display: flex; gap: 5px; padding: 6px 2px; }
+        .dots span { width: 8px; height: 8px; border-radius: 50%; background: var(--text-light); animation: blink 1.2s infinite; }
+        .dots span:nth-child(2) { animation-delay: .2s; }
+        .dots span:nth-child(3) { animation-delay: .4s; }
+
+        /* INPUT BAR */
+        .input-bar { padding: 16px 20px; border-top: 1px solid var(--border); background: white; flex-shrink: 0; }
+        .input-bar form { display: flex; gap: 10px; }
+        .input-bar input[type="text"] { flex: 1; min-width: 0; padding: 14px 18px; border: 1px solid var(--border); border-radius: 12px; font-family: 'Lexend', sans-serif; font-size: 0.92rem; background: var(--light); color: var(--text); outline: none; transition: 0.25s; }
+        .input-bar input[type="text"]:focus { border-color: var(--secondary); background: white; box-shadow: 0 0 0 3px rgba(0,78,137,0.08); }
+        .send-btn { padding: 0 26px; border: none; border-radius: 12px; background: var(--primary); color: white; font-family: 'Lexend', sans-serif; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: 0.25s; white-space: nowrap; }
+        .send-btn:hover { background: #e95725; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(255,107,53,0.3); }
+        .send-btn:disabled { background: #cbd5e0; cursor: wait; transform: none; box-shadow: none; }
+
+        @keyframes pop { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+
+        @media (max-width: 640px) {
+            .topbar { padding: 0 14px; }
+            .top-btn span.txt { display: none; }
+            .page { padding: 0; }
+            .chat { border-radius: 0; border-left: none; border-right: none; }
+            .messages { padding: 18px 14px; }
+            .msg { max-width: 94%; }
+            .send-btn { padding: 0 18px; }
+        }
+        @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+    </style>
+</head>
+<body>
+
+    <header class="topbar">
+        <div class="brand-logo">Edu<span>Manage</span></div>
+        <div class="top-actions">
+<a href="{% if dashboard_url == 'teacher_dashboard' %}{% url 'teacher_dashboard' %}{% elif dashboard_url == 'student_dashboard' %}{% url 'student_dashboard' %}{% else %}{{ dashboard_url }}{% endif %}" class="top-btn">
+    ← <span class="txt">Back</span>
+</a>        </div>
+    </header>
+
+    <div class="page">
+        <section class="chat">
+
+            <div class="chat-header">
+                <div class="bot-avatar">🤖</div>
+                <div class="info">
+                    <h1>EduManage AI</h1>
+                    <p><span class="online-dot"></span> Answers from your uploaded study material</p>
+                </div>
+            </div>
+
+            <div class="messages" id="messages">
+
+                <!-- Welcome message -->
+                <div class="msg bot">
+                    <div class="avatar">🤖</div>
+                    <div>
+                        <div class="bubble">Hi! Ask me anything about your uploaded study material and I will try to answer from it.</div>
+                        {% if not answer %}
+                        <div class="chips">
+                            <button type="button" class="chip" onclick="useChip(this)">Summarise the key points</button>
+                            <button type="button" class="chip" onclick="useChip(this)">Explain the main topic simply</button>
+                            <button type="button" class="chip" onclick="useChip(this)">What are the important definitions?</button>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+               
+{% for chat in history %}
+
+    <!-- Student question -->
+    <div class="msg user">
+        <div class="avatar">You</div>
+        <div>
+            <div class="label">Your question</div>
+            <div class="bubble">{{ chat.question }}</div>
+        </div>
+    </div>
+
+    <!-- Chatbot answer -->
+    <div class="msg bot">
+        <div class="avatar">🤖</div>
+        <div>
+            <div class="label">Chatbot answer</div>
+            <div class="bubble">{{ chat.answer }}</div>
+        </div>
+    </div>
+
+{% empty %}
+
+    <div class="label">No previous conversations yet.</div>
+
+{% endfor %}
+
+
+                <!-- Shown while waiting for the reply -->
+                <div class="msg bot typing" id="typing">
+                    <div class="avatar">🤖</div>
+                    <div class="bubble"><div class="dots"><span></span><span></span><span></span></div></div>
+                </div>
+
+            </div>
+
+            <div class="input-bar">
+                <form method="POST" id="chatForm">
+                    {% csrf_token %}
+                    <input
+                        type="text"
+                        name="question"
+                        id="question"
+                        placeholder="Ask your question..."
+                        value="{% if not answer %}{{ question }}{% endif %}"
+                        autocomplete="off"
+                        required
+                    >
+                    <button type="submit" class="send-btn" id="sendBtn">Send ➤</button>
+                </form>
+            </div>
+
+        </section>
+    </div>
+
+    <script>
+        var box = document.getElementById('messages');
+        box.scrollTop = box.scrollHeight;                 // start at the latest message
+
+        function useChip(btn) {                           // fill the box from a suggestion
+            var input = document.getElementById('question');
+            input.value = btn.textContent;
+            input.focus();
+        }
+
+        document.getElementById('chatForm').addEventListener('submit', function () {
+            var input = document.getElementById('question');
+            if (!input.value.trim()) return;
+            document.getElementById('typing').classList.add('show');
+            box.scrollTop = box.scrollHeight;
+            var btn = document.getElementById('sendBtn');
+            btn.disabled = true;
+            btn.textContent = 'Thinking...';
+        });
+    </script>
+
+</body>
+</html>
